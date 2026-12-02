@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Authority Dashboard</title>
+</head>
+<body>
+    <h1>Authority Dashboard</h1>
+
+    <p>Welcome, {{ request.session.name }}</p>
+    <p>Designation: {{ request.session.designation }}</p>
+    <p>Mobile: {{ request.session.authority_mobile }}</p>
+
+    <a href="{% url 'logout' %}">Logout</a>
+</body>
+</html>
