@@ -9,7 +9,9 @@ A garment factory management system built with Django and MySQL for **Heaven Fas
 
 ## Team
 - Yeasin Arafat Rabby
-- 
+- Sazid Hossain
+- Adika Tabassum
+
 
 ## Features
 - Authority login with session-based access
