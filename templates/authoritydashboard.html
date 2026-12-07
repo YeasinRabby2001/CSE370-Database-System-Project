@@ -1,16 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Authority Dashboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authority dashboard | GarmentOS · Heaven Fashion Limited</title>
+<style>
+:root{--side:#10202c;--side2:#1a3040;--ink:#1c2a33;--mut:#5f7080;--paper:#f2f5f6;--card:#fff;--line:#dce3e7;--brand:#0e7c6b;--brand2:#0a5d50;--gold:#c28f2c;
+--yb:#fff1bf;--yt:#7a5a00;--gb:#d7f1df;--gt:#14622c;--rb:#fddcd9;--rt:#9c2420}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0;letter-spacing:.1px}
+a{color:var(--brand2)}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,var(--side),var(--side2));color:#cfdbe3;padding:22px 16px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px 22px;border-bottom:1px solid #ffffff1f;margin-bottom:16px}
+.logo{width:38px;height:38px;border-radius:9px;background:var(--gold);color:#10202c;display:grid;place-items:center;font:700 20px Georgia,serif}
+.brand b{display:block;color:#fff;font:600 18px Georgia,serif}.brand small{font-size:11.5px;color:#9fb3c0}
+.menu a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#cfdbe3;text-decoration:none;margin-bottom:3px;font-weight:500}
+.menu a:hover{background:#ffffff14}.menu a.on{background:var(--brand);color:#fff}
+.menu svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu hr{border:0;border-top:1px solid #ffffff1f;margin:12px 0}
+.main{min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-bottom:1px solid var(--line);padding:14px 30px;position:sticky;top:0;z-index:5}
+.top h1{font-size:22px}.top p{margin:0;color:var(--mut);font-size:13px}
+.who{display:flex;align-items:center;gap:14px;text-align:right}
+.who b{display:block}.who span{font-size:13px;color:var(--mut)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--side);color:#fff;display:grid;place-items:center;font-weight:600}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;border-radius:7px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--brand);color:var(--brand2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:var(--brand2);color:#fff}
+.btn.ok{background:var(--gt);border-color:var(--gt);color:#fff}.btn.no{background:#fff;border-color:var(--rt);color:var(--rt)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.wrap{padding:26px 30px 40px;max-width:1280px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:10px;padding:15px 17px;text-decoration:none;color:inherit;transition:box-shadow .15s}
+.card:hover{box-shadow:0 6px 18px #10202c1a}
+.card span{font-size:13px;color:var(--mut)}.card strong{display:block;font:600 24px Georgia,serif;margin-top:3px}
+.card.gold{border-top-color:var(--gold)}.card.y{border-top-color:#e0b100}.card.g{border-top-color:#2e9b4f}.card.r{border-top-color:#d0463f}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:24px;overflow:hidden}
+.sec>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:18px}.sec .body{padding:18px 20px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mut);background:#f7f9fa;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #edf1f3;vertical-align:middle}tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.s-Pending{background:var(--yb);color:var(--yt)}.s-Approved{background:var(--gb);color:var(--gt)}.s-Rejected{background:var(--rb);color:var(--rt)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:5px;background:#e8eef1}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}.grid2>.sec{margin-bottom:24px}
+.bar{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.bar i{display:block;height:9px;border-radius:5px;background:var(--brand)}.bar div{background:#e8eef1;border-radius:5px}.bar em{font-style:normal;text-align:right;font-weight:600}
+.pair{display:flex;gap:12px;margin-top:14px}.pair div{flex:1;border:1px solid var(--line);border-radius:9px;padding:12px;text-align:center}
+.pair strong{display:block;font:600 24px Georgia,serif}.pair span{font-size:13px;color:var(--mut)}
+.pair .y{background:var(--gb)}.pair .z{background:var(--rb)}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #c5d0d6;border-radius:7px;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.cm{width:150px;padding:5px 8px;font-size:13px;margin-bottom:5px;display:block}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+form.f{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;max-width:760px}
+form.f label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}form.f .w{grid-column:1/-1}form.f input,form.f select,form.f textarea{width:100%}
+.cmp{width:auto;min-width:420px}.cmp td:first-child{font-weight:600}.old{color:var(--rt);text-decoration:line-through}.new{color:var(--gt);font-weight:600}
+.msg{background:var(--gb);color:var(--gt);border:1px solid #9ad3ad;padding:11px 16px;border-radius:8px;margin-bottom:20px;font-weight:600}
+.back{margin-bottom:16px}.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin-bottom:18px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.q{font:600 16px Georgia,serif;margin:14px 0}
+[hidden]{display:none!important}
+@media(max-width:960px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px}.brand{border:0;padding:0 8px 10px;margin:0}
+.menu{display:flex;flex-wrap:wrap;gap:4px}.menu hr{display:none}.menu a{margin:0;padding:7px 11px}.grid2{grid-template-columns:1fr}.wrap,.top{padding-left:18px;padding-right:18px}.top{position:static}form.f{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-    <h1>Authority Dashboard</h1>
+<div class="app">
+<aside class="side">
+<div class="brand"><div class="logo">G</div><div><b>GarmentOS</b><small>Heaven Fashion Limited</small></div></div>
+<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}" class=on><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="#"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="#"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
+</aside>
+<div class="main">
+<header class="top">
+<div><h1>Authority dashboard</h1><p>Heaven Fashion Limited · finance, people and production at a glance</p></div>
+<div class="who"><div><b>{{ request.session.name }}</b><span>{{ request.session.designation }} · {{ request.session.authority_mobile }}</span></div><div class="av">{{ request.session.name|slice:":1"|upper }}</div><a class="btn" href="{% url 'logout' %}">Logout</a></div>
+</header>
+<div class="wrap">
 
-    <p>Welcome, {{ request.session.name }}</p>
-    <p>Designation: {{ request.session.designation }}</p>
-    <p>Mobile: {{ request.session.authority_mobile }}</p>
+<!-- Name, designation and mobile come from the login session. The numbers and tables below are still example values. -->
+<div id="dash">
+<p style="margin:0 0 20px;color:var(--mut)">Welcome back, {{ request.session.name }} · {{ request.session.designation }} · {{ request.session.authority_mobile }}</p>
+<!-- {{ total_income }} {{ total_expense }} {{ total_assets }} {{ pending_count }} {{ total_employees }} {{ present_today }} -->
+<div class="cards">
+<a class="card g" href="#records"><span>Total income</span><strong>BDT 1,250,000</strong></a>
+<a class="card r" href="#records"><span>Total expense</span><strong>BDT 830,000</strong></a>
+<a class="card gold" href="#records"><span>Total assets</span><strong>BDT 4,500,000</strong></a>
+<a class="card y" href="#requests"><span>Pending requests</span><strong>3</strong></a>
+<a class="card" href="#employees"><span>Total employees</span><strong>48</strong></a>
+<a class="card" href="#attendance"><span>Present today</span><strong>41</strong></a>
+</div>
+<section class="sec" id="requests"><header><h2>Pending finance requests</h2><span class="pill s-Pending">3 waiting for decisions</span></header>
+<!-- loop over pending_requests: req_id, submitted_by, operation, type, amount, description, request_date, approvals -->
+<div class="tw"><table><thead><tr><th>Request</th><th>Record</th><th>Submitted by</th><th>Operation</th><th>Type</th><th class="n">Amount</th><th>Description</th><th>Request date</th><th>Approvals</th><th>Decision</th></tr></thead><tbody><tr><td>#210</td><td>#3007</td><td>Nasrin Akter</td><td><span class="tag">Delete</span></td><td>Assets</td><td class="n">BDT 150,000</td><td>Entered twice by mistake</td><td>2026-12-06</td><td>1 of 2</td><td><form method="POST" action="#"><span hidden>{% csrf_token %}</span><input class="cm" name="comment" placeholder="Comment" aria-label="Comment for request 210"><div class="act"><button class="btn sm ok" name="decision" value="Approve">Approve</button><button class="btn sm no" name="decision" value="Reject">Reject</button><button type="button" class="btn sm" onclick="openDet(210)">View details</button></div></form></td></tr><tr><td>#209</td><td>—</td><td>Rahim Uddin</td><td><span class="tag">Add</span></td><td>Expense</td><td class="n">BDT 25,000</td><td>Thread and needle purchase</td><td>2026-12-05</td><td>1 of 2</td><td><form method="POST" action="#"><span hidden>{% csrf_token %}</span><input class="cm" name="comment" placeholder="Comment" aria-label="Comment for request 209"><div class="act"><button class="btn sm ok" name="decision" value="Approve">Approve</button><button class="btn sm no" name="decision" value="Reject">Reject</button><button type="button" class="btn sm" onclick="openDet(209)">View details</button></div></form></td></tr><tr><td>#208</td><td>#3008</td><td>Rahim Uddin</td><td><span class="tag">Edit</span></td><td>Income</td><td class="n">BDT 95,000</td><td>Export payment, Order #214 (final)</td><td>2026-11-30</td><td>0 of 2</td><td><form method="POST" action="#"><span hidden>{% csrf_token %}</span><input class="cm" name="comment" placeholder="Comment" aria-label="Comment for request 208"><div class="act"><button class="btn sm ok" name="decision" value="Approve">Approve</button><button class="btn sm no" name="decision" value="Reject">Reject</button><button type="button" class="btn sm" onclick="openDet(208)">View details</button></div></form></td></tr></tbody></table></div>
+<div class="empty" hidden>No pending requests</div>
+</section>
+<section class="sec" id="records"><header><h2>Finance records</h2><select id="typeFilter" aria-label="Filter by type" onchange="filterRec(this.value)"><option value="">All types</option><option>Expense</option><option>Income</option><option>Assets</option></select></header>
+<!-- loop over finance_records: fin_id, type, description, amount, record_date, attachment (deleted records hidden) -->
+<div class="tw"><table><thead><tr><th>Finance id</th><th>Type</th><th>Description</th><th class="n">Amount</th><th>Record date</th><th>Attachment</th></tr></thead><tbody id="recBody"><tr data-type="Income"><td>3012</td><td><span class="tag">Income</span></td><td>Export payment, Order #214</td><td class="n">BDT 1,250,000</td><td>2026-11-30</td><td>invoice-214.pdf</td></tr><tr data-type="Expense"><td>3011</td><td><span class="tag">Expense</span></td><td>Fabric purchase, Cotton jersey</td><td class="n">BDT 480,000</td><td>2026-11-28</td><td>bill-8841.pdf</td></tr><tr data-type="Assets"><td>3010</td><td><span class="tag">Assets</span></td><td>Overlock sewing machines (4)</td><td class="n">BDT 1,280,000</td><td>2026-11-20</td><td>—</td></tr><tr data-type="Expense"><td>3009</td><td><span class="tag">Expense</span></td><td>Factory electricity, November</td><td class="n">BDT 162,000</td><td>2026-11-10</td><td>bill-nov.pdf</td></tr><tr data-type="Income"><td>3008</td><td><span class="tag">Income</span></td><td>Export payment</td><td class="n">BDT 90,000</td><td>2026-11-28</td><td>—</td></tr></tbody></table></div><div class="empty" id="recEmpty" hidden>No finance records of this type</div></section>
+<div class="grid2">
+<section class="sec" id="employees"><header><h2>Employees</h2><a class="btn sm pri" href="#">Manage employees</a></header><div class="body">
+<!-- employees_by_department --><div class="bar"><span>Sewing</span><div><i style="width:100%"></i></div><em>22</em></div><div class="bar"><span>Cutting</span><div><i style="width:36%"></i></div><em>8</em></div><div class="bar"><span>Finishing</span><div><i style="width:32%"></i></div><em>7</em></div><div class="bar"><span>Quality</span><div><i style="width:23%"></i></div><em>5</em></div><div class="bar"><span>Admin</span><div><i style="width:27%"></i></div><em>6</em></div>
+<div class="pair"><div><strong>14</strong><span>Staff</span></div><div><strong>34</strong><span>Workers</span></div></div></div></section>
+<div>
+<section class="sec" id="attendance"><header><h2>Attendance today</h2><a class="btn sm" href="#">Open attendance</a></header><div class="body">
+<!-- attendance_present, attendance_absent --><div class="pair" style="margin:0"><div class="y"><strong>41</strong><span>Present</span></div><div class="z"><strong>7</strong><span>Absent</span></div></div></div></section>
+<section class="sec" id="production"><header><h2>Production today</h2><a class="btn sm" href="#">Open production</a></header><div class="body">
+<!-- production_by_line: total quantity per line --><div class="bar"><span>Line 1</span><div><i style="width:78%"></i></div><em>320</em></div><div class="bar"><span>Line 2</span><div><i style="width:70%"></i></div><em>285</em></div><div class="bar"><span>Line 3</span><div><i style="width:100%"></i></div><em>410</em></div><div class="bar"><span>Line 4</span><div><i style="width:63%"></i></div><em>260</em></div></div></section>
+</div></div>
+<section class="sec" id="changes"><header><h2>Staff changes</h2></header>
+<!-- loop over recent_staff_changes: employee_name, operation, old_salary, new_salary, old_dept, new_dept, old_desig, new_desig, changed_on -->
+<div class="tw"><table><thead><tr><th>Employee</th><th>Operation</th><th>Salary</th><th>Department</th><th>Designation</th><th>Date</th></tr></thead><tbody><tr><td>Hasan Mahmud</td><td><span class="tag">Edit</span></td><td>BDT 14,000 → BDT 15,500</td><td>Sewing → Sewing</td><td>Operator → Line Leader</td><td>2026-12-04</td></tr><tr><td>Sumaiya Khatun</td><td><span class="tag">Edit</span></td><td>BDT 18,000 → BDT 18,000</td><td>Cutting → Quality</td><td>Cutter → QC Inspector</td><td>2026-12-01</td></tr><tr><td>Jahid Hossain</td><td><span class="tag">Add</span></td><td>— → BDT 12,500</td><td>— → Finishing</td><td>— → Helper</td><td>2026-11-27</td></tr></tbody></table></div></section>
+</div>
+<section class="sec" id="det-209" hidden><header><h2>Request #209 · Add Expense</h2><button class="btn back" style="margin:0" onclick="closeDet()">Back</button></header><div class="body"><dl class="kv"><dt>Submitted by</dt><dd>Rahim Uddin</dd><dt>Request date</dt><dd>2026-12-05</dd><dt>Status</dt><dd><span class="pill s-Pending">Pending</span> · approvals 1 of 2</dd></dl><dl class="kv"><dt>Type</dt><dd>Expense</dd><dt>Amount</dt><dd>BDT 25,000</dd><dt>Description</dt><dd>Thread and needle purchase</dd><dt>Record date</dt><dd>2026-12-05</dd></dl><h3 style="margin:22px 0 8px;font-size:16px">Decisions</h3><div class="tw"><table><thead><tr><th>Authority</th><th>Decision</th><th>Decision date</th><th>Comment</th></tr></thead><tbody><tr><td>Md Gafur</td><td><span class="pill s-Approved">Approved</span></td><td>2026-12-06</td><td>Rate is fair</td></tr><tr><td>Salma Rahman</td><td><span class="pill s-Pending">Pending</span></td><td>—</td><td>—</td></tr></tbody></table></div></div></section><section class="sec" id="det-208" hidden><header><h2>Request #208 · Edit Income</h2><button class="btn back" style="margin:0" onclick="closeDet()">Back</button></header><div class="body"><dl class="kv"><dt>Submitted by</dt><dd>Rahim Uddin</dd><dt>Finance record</dt><dd>#3008</dd><dt>Request date</dt><dd>2026-11-30</dd><dt>Status</dt><dd><span class="pill s-Pending">Pending</span> · approvals 0 of 2</dd></dl><table class="cmp"><thead><tr><th></th><th>Old</th><th>New</th></tr></thead><tbody><tr><td>Amount</td><td class="old">BDT 90,000</td><td class="new">BDT 95,000</td></tr><tr><td>Description</td><td class="old">Export payment</td><td class="new">Export payment, Order #214 (final)</td></tr><tr><td>Record date</td><td class="old">2026-11-28</td><td class="new">2026-11-30</td></tr></tbody></table><h3 style="margin:22px 0 8px;font-size:16px">Decisions</h3><div class="tw"><table><thead><tr><th>Authority</th><th>Decision</th><th>Decision date</th><th>Comment</th></tr></thead><tbody><tr><td>Md Gafur</td><td><span class="pill s-Pending">Pending</span></td><td>—</td><td>—</td></tr><tr><td>Salma Rahman</td><td><span class="pill s-Pending">Pending</span></td><td>—</td><td>—</td></tr></tbody></table></div></div></section><section class="sec" id="det-210" hidden><header><h2>Request #210 · Delete Assets</h2><button class="btn back" style="margin:0" onclick="closeDet()">Back</button></header><div class="body"><dl class="kv"><dt>Submitted by</dt><dd>Nasrin Akter</dd><dt>Finance record</dt><dd>#3007</dd><dt>Request date</dt><dd>2026-12-06</dd><dt>Status</dt><dd><span class="pill s-Pending">Pending</span> · approvals 1 of 2</dd></dl><p><b>Record to be removed</b></p><dl class="kv"><dt>Type</dt><dd>Assets</dd><dt>Description</dt><dd>Sewing machine sold</dd><dt>Amount</dt><dd>BDT 150,000</dd><dt>Record date</dt><dd>2026-12-06</dd><dt>Reason</dt><dd>Entered twice by mistake</dd></dl><h3 style="margin:22px 0 8px;font-size:16px">Decisions</h3><div class="tw"><table><thead><tr><th>Authority</th><th>Decision</th><th>Decision date</th><th>Comment</th></tr></thead><tbody><tr><td>Md Gafur</td><td><span class="pill s-Approved">Approved</span></td><td>2026-12-06</td><td>Verified</td></tr><tr><td>Salma Rahman</td><td><span class="pill s-Pending">Pending</span></td><td>—</td><td>—</td></tr></tbody></table></div></div></section>
 
-    <a href="{% url 'logout' %}">Logout</a>
+</div>
+</div>
+</div>
+<script>
+function openDet(id){document.getElementById('dash').hidden=true;document.getElementById('det-'+id).hidden=false;scrollTo(0,0)}
+function closeDet(){document.querySelectorAll('[id^=det-]').forEach(function(e){e.hidden=true});document.getElementById('dash').hidden=false}
+function filterRec(t){var n=0;document.querySelectorAll('#recBody tr').forEach(function(r){var s=!t||r.dataset.type===t;r.hidden=!s;if(s)n++});document.getElementById('recEmpty').hidden=n>0}
+
+window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { window.location.reload(); }
+});
+</script>
 </body>
 </html>
