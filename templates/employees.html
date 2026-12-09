@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employees | GarmentOS · Heaven Fashion Limited</title>
+<style>
+:root{--side:#10202c;--side2:#1a3040;--ink:#1c2a33;--mut:#5f7080;--paper:#f2f5f6;--card:#fff;--line:#dce3e7;--brand:#0e7c6b;--brand2:#0a5d50;--gold:#c28f2c;
+--yb:#fff1bf;--yt:#7a5a00;--gb:#d7f1df;--gt:#14622c;--rb:#fddcd9;--rt:#9c2420}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;margin:0;letter-spacing:.1px}
+a{color:var(--brand2)}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,var(--side),var(--side2));color:#cfdbe3;padding:22px 16px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px 22px;border-bottom:1px solid #ffffff1f;margin-bottom:16px}
+.logo{width:38px;height:38px;border-radius:9px;background:var(--gold);color:#10202c;display:grid;place-items:center;font:700 20px Georgia,serif}
+.brand b{display:block;color:#fff;font:600 18px Georgia,serif}.brand small{font-size:11.5px;color:#9fb3c0}
+.menu a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#cfdbe3;text-decoration:none;margin-bottom:3px;font-weight:500}
+.menu a:hover{background:#ffffff14}.menu a.on{background:var(--brand);color:#fff}
+.menu svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu hr{border:0;border-top:1px solid #ffffff1f;margin:12px 0}
+.main{min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border-bottom:1px solid var(--line);padding:14px 30px;position:sticky;top:0;z-index:5}
+.top h1{font-size:22px}.top p{margin:0;color:var(--mut);font-size:13px}
+.who{display:flex;align-items:center;gap:14px;text-align:right}
+.who b{display:block}.who span{font-size:13px;color:var(--mut)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--side);color:#fff;display:grid;place-items:center;font-weight:600}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;border-radius:7px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--brand);color:var(--brand2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:var(--brand2);color:#fff}
+.btn.ok{background:var(--gt);border-color:var(--gt);color:#fff}.btn.no{background:#fff;border-color:var(--rt);color:var(--rt)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.wrap{padding:26px 30px 40px;max-width:1280px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:10px;padding:15px 17px;text-decoration:none;color:inherit;transition:box-shadow .15s}
+.card:hover{box-shadow:0 6px 18px #10202c1a}
+.card span{font-size:13px;color:var(--mut)}.card strong{display:block;font:600 24px Georgia,serif;margin-top:3px}
+.card.gold{border-top-color:var(--gold)}.card.y{border-top-color:#e0b100}.card.g{border-top-color:#2e9b4f}.card.r{border-top-color:#d0463f}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:24px;overflow:hidden}
+.sec>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:18px}.sec .body{padding:18px 20px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mut);background:#f7f9fa;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #edf1f3;vertical-align:middle}tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.s-Pending{background:var(--yb);color:var(--yt)}.s-Approved{background:var(--gb);color:var(--gt)}.s-Rejected{background:var(--rb);color:var(--rt)}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:5px;background:#e8eef1}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}.grid2>.sec{margin-bottom:24px}
+.bar{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.bar i{display:block;height:9px;border-radius:5px;background:var(--brand)}.bar div{background:#e8eef1;border-radius:5px}.bar em{font-style:normal;text-align:right;font-weight:600}
+.pair{display:flex;gap:12px;margin-top:14px}.pair div{flex:1;border:1px solid var(--line);border-radius:9px;padding:12px;text-align:center}
+.pair strong{display:block;font:600 24px Georgia,serif}.pair span{font-size:13px;color:var(--mut)}
+.pair .y{background:var(--gb)}.pair .z{background:var(--rb)}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #c5d0d6;border-radius:7px;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.cm{width:150px;padding:5px 8px;font-size:13px;margin-bottom:5px;display:block}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+form.f{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;max-width:760px}
+form.f label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}form.f .w{grid-column:1/-1}form.f input,form.f select,form.f textarea{width:100%}
+.cmp{width:auto;min-width:420px}.cmp td:first-child{font-weight:600}.old{color:var(--rt);text-decoration:line-through}.new{color:var(--gt);font-weight:600}
+.msg{background:var(--gb);color:var(--gt);border:1px solid #9ad3ad;padding:11px 16px;border-radius:8px;margin-bottom:20px;font-weight:600}
+.back{margin-bottom:16px}.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin-bottom:18px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.q{font:600 16px Georgia,serif;margin:14px 0}
+[hidden]{display:none!important}
+dialog{border:0;border-radius:12px;padding:0;width:min(720px,94vw);box-shadow:0 20px 60px #10202c55;color:var(--ink)}
+dialog::backdrop{background:#10202c99}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+dialog .dh h2{font-size:19px}
+dialog .x{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--mut)}
+dialog .db{padding:20px 22px 22px}
+dialog form.f{max-width:none}
+dialog .sub{font-size:14px;margin:0 0 8px;color:var(--mut);font-family:inherit;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+dialog .cur{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:20px}
+.err{background:var(--rb);color:var(--rt);border:1px solid #f0aaa5;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-weight:600}
+@media(max-width:960px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px}.brand{border:0;padding:0 8px 10px;margin:0}
+.menu{display:flex;flex-wrap:wrap;gap:4px}.menu hr{display:none}.menu a{margin:0;padding:7px 11px}.grid2{grid-template-columns:1fr}.wrap,.top{padding-left:18px;padding-right:18px}.top{position:static}form.f{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand"><div class="logo">G</div><div><b>GarmentOS</b><small>Heaven Fashion Limited</small></div></div>
+<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="#"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="#"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="{% url 'employees' %}" class=on><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
+</aside>
+<div class="main">
+<header class="top">
+<div><h1>Employees</h1><p>Heaven Fashion Limited · everyone who works at the factory</p></div>
+<div class="who"><div><b>{{ request.session.name }}</b><span>{{ request.session.designation }} · {{ request.session.authority_mobile }}</span></div><div class="av">{{ request.session.name|slice:":1"|upper }}</div><a class="btn" href="{% url 'logout' %}">Logout</a></div>
+</header>
+<div class="wrap">
+
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+
+
+<section class="sec" id="employees">
+<header><h2>All employees</h2><button class="btn pri" type="button" id="openAdd">+ Add employee</button></header>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Department</th><th>Designation</th><th class="n">Salary (BDT)</th><th>Status</th><th>Joined</th><th>Type</th><th>Sign-up</th><th>Actions</th></tr></thead>
+<tbody>
+{% for e in employees %}
+<tr>
+<td>{{ e.0 }}</td><td>{{ e.1 }}</td><td>{{ e.2 }}</td><td>{{ e.3 }}</td><td>{{ e.4 }}</td>
+<td class="n">{{ e.5|floatformat:0 }}</td>
+<td><span class="pill {% if e.6 == 'Active' %}s-Approved{% else %}s-Rejected{% endif %}">{{ e.6 }}</span></td>
+<td>{{ e.7|date:"Y-m-d" }}</td><td><span class="tag">{{ e.8 }}</span></td><td>{{ e.9 }}</td>
+<td><div class="act">
+<button class="btn sm upd" type="button" data-id="{{ e.0 }}" data-name="{{ e.1 }}" data-dept="{{ e.3 }}" data-desig="{{ e.4 }}" data-salary="{{ e.5|floatformat:2 }}">Update</button>
+<form method="POST" action="{% url 'deleteemployee' e.0 %}" onsubmit="return confirm('Delete {{ e.1|escapejs }} permanently?')">{% csrf_token %}<button class="btn sm no" type="submit">Delete</button></form>
+</div></td>
+</tr>
+{% empty %}
+<tr><td colspan="11" class="empty">No employees yet. Click "+ Add employee" to add the first one.</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+</section>
+
+<dialog id="addDialog">
+<div class="dh"><h2>Add new employee</h2><button class="x" type="button" id="closeAdd" aria-label="Close">&times;</button></div>
+<div class="db">
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<form class="f" method="POST" action="{% url 'addemployee' %}">
+{% csrf_token %}
+<div><label for="f-name">Full name *</label><input id="f-name" name="name" value="{{ form.name }}" required></div>
+<div><label for="f-nid">NID number *</label><input id="f-nid" name="nid" value="{{ form.nid }}" inputmode="numeric" pattern="[0-9]{10}|[0-9]{13}|[0-9]{17}" title="NID must be 10, 13 or 17 digits" required></div>
+<div><label for="f-mobile">Mobile number *</label><input id="f-mobile" name="mobile" value="{{ form.mobile }}" inputmode="numeric" pattern="01[0-9]{9}" title="Mobile number must be 11 digits and start with 01" required></div>
+<div><label for="f-date">Joining date *</label><input id="f-date" name="joining_date" type="date" value="{{ form.joining_date }}" required></div>
+<div><label for="f-dept">Department *</label><input id="f-dept" name="department" list="depts" value="{{ form.department }}" required>
+<datalist id="depts"><option value="Finance"><option value="Admin"><option value="Sewing"><option value="Cutting"><option value="Finishing"><option value="Quality"></datalist></div>
+<div><label for="f-desig">Designation *</label><input id="f-desig" name="designation" value="{{ form.designation }}" required></div>
+<div><label for="f-salary">Salary (BDT) *</label><input id="f-salary" name="salary" type="number" min="0" step="500" value="{{ form.salary }}" required></div>
+<div><label for="f-signup">Allowed to sign up? *</label><select id="f-signup" name="can_signup" required><option value="Yes"{% if form.can_signup != 'No' %} selected{% endif %}>Yes</option><option value="No"{% if form.can_signup == 'No' %} selected{% endif %}>No</option></select></div>
+<div><label>Type</label><input value="Staff" disabled></div>
+<div class="w act"><button class="btn pri" type="submit">Save employee</button><button class="btn" type="button" id="cancelAdd">Cancel</button></div>
+</form>
+</div>
+</dialog>
+
+<dialog id="updDialog">
+<div class="dh"><h2>Update employee</h2><button class="x" type="button" id="closeUpd" aria-label="Close">&times;</button></div>
+<div class="db">
+{% if update_error %}<div class="err">{{ update_error }}</div>{% endif %}
+<h3 class="sub">Current details</h3>
+<dl class="kv cur">
+<dt>Employee ID</dt><dd id="c-id">{{ uform.emp_id }}</dd>
+<dt>Name</dt><dd id="c-name">{{ ucur.0 }}</dd>
+<dt>Designation</dt><dd id="c-desig">{{ ucur.1 }}</dd>
+<dt>Department</dt><dd id="c-dept">{{ ucur.2 }}</dd>
+<dt>Salary (BDT)</dt><dd id="c-salary">{{ ucur.3|floatformat:2 }}</dd>
+</dl>
+<h3 class="sub">New details</h3>
+<form class="f" id="updForm" method="POST" action="">
+{% csrf_token %}
+<div><label for="u-name">Edited name *</label><input id="u-name" name="name" value="{{ uform.name }}" required></div>
+<div><label for="u-desig">New designation *</label><input id="u-desig" name="designation" value="{{ uform.designation }}" required></div>
+<div><label for="u-dept">New department *</label><input id="u-dept" name="department" list="depts" value="{{ uform.department }}" required></div>
+<div><label for="u-salary">New salary (BDT) *</label><input id="u-salary" name="salary" type="number" min="0" step="500" value="{{ uform.salary }}" required></div>
+<div class="w act"><button class="btn pri" type="submit">Update</button><button class="btn" type="button" id="cancelUpd">Cancel</button></div>
+</form>
+</div>
+</dialog>
+
+</div>
+</div>
+</div>
+<script>
+var dlg = document.getElementById('addDialog');
+document.getElementById('openAdd').onclick = function () { dlg.showModal(); };
+document.getElementById('closeAdd').onclick = function () { dlg.close(); };
+document.getElementById('cancelAdd').onclick = function () { dlg.close(); };
+dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+{% if show_modal %}dlg.showModal();{% endif %}
+var updDlg = document.getElementById('updDialog');
+var updForm = document.getElementById('updForm');
+var updBase = "{% url 'updateemployee' 0 %}";
+function setUpdateAction(id) { updForm.action = updBase.replace('/0/', '/' + id + '/'); }
+document.querySelectorAll('.upd').forEach(function (b) {
+    b.onclick = function () {
+        setUpdateAction(b.dataset.id);
+        document.getElementById('c-id').textContent = b.dataset.id;
+        document.getElementById('c-name').textContent = b.dataset.name;
+        document.getElementById('c-desig').textContent = b.dataset.desig;
+        document.getElementById('c-dept').textContent = b.dataset.dept;
+        document.getElementById('c-salary').textContent = b.dataset.salary;
+        document.getElementById('u-name').value = b.dataset.name;
+        document.getElementById('u-desig').value = b.dataset.desig;
+        document.getElementById('u-dept').value = b.dataset.dept;
+        document.getElementById('u-salary').value = b.dataset.salary;
+        updDlg.showModal();
+    };
+});
+document.getElementById('closeUpd').onclick = function () { updDlg.close(); };
+document.getElementById('cancelUpd').onclick = function () { updDlg.close(); };
+updDlg.addEventListener('click', function (e) { if (e.target === updDlg) { updDlg.close(); } });
+{% if show_update %}
+setUpdateAction({{ uform.emp_id }});
+updDlg.showModal();
+{% endif %}
+window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { window.location.reload(); }
+});
+</script>
+</body>
+</html>
