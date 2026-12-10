@@ -457,6 +457,8 @@
  </div>
  <form class="dlg-body" method="post" action="{% url 'login' %}">
  {% csrf_token %}
+  {% if error %}<p style="color:#b3261e;font-weight:600;margin:0 0 12px">{{ error }}
+  </p>{% endif %}
  <div class="frow one"><div><label for="l-id">Mobile number</label><input id="l-id" name="mobile" autocomplete="username" required></div></div>
  <div class="frow one"><div><label for="l-pass">Password</label><input id="l-pass" name="password" type="password" autocomplete="current-password" required></div></div>
  <div class="dlg-actions">
@@ -469,6 +471,7 @@
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
  var d = document.getElementById('login');
+ {% if show_login %}d.showModal();{% endif %}
  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
 
  window.addEventListener('pageshow', function (e) {

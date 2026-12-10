@@ -10,30 +10,33 @@ from django.views.decorators.cache import never_cache
 @never_cache
 def index(request):
     request.session.flush()
-    return render(request, "index.html")
-
+    context = {}
+    if request.GET.get("login") == "failed":
+        context = {"error": "Wrong mobile number or password.", "show_login": True}
+    return render(request, "index.html", context)
 
 @never_cache
 def login_view(request):
-    error = None
-    if request.method == "GET":
+    if request.method != "POST":
         request.session.flush()
-    if request.method == "POST":
-        mobile = request.POST.get("mobile", "").strip()
-        password = request.POST.get("password", "")
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT designation, name, mobile, password FROM authority WHERE mobile = %s",
-                [mobile],
-            )
-            row = cursor.fetchone()
-        if row and row[3] == password:
-            request.session["authority_mobile"] = row[2]
-            request.session["name"] = row[1]
-            request.session["designation"] = row[0]
-            return redirect("authoritydashboard")
-        error = "Wrong mobile number or password."
-    return render(request, "login.html", {"error": error})
+        return redirect("home")
+
+    mobile = request.POST.get("mobile", "").strip()
+    password = request.POST.get("password", "")
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT designation, name, mobile, password FROM authority WHERE mobile = %s",
+            [mobile],
+        )
+        row = cursor.fetchone()
+
+    if row and row[3] == password:
+        request.session["authority_mobile"] = row[2]
+        request.session["name"] = row[1]
+        request.session["designation"] = row[0]
+        return redirect("authoritydashboard")
+
+    return redirect("/?login=failed")
 
 
 @never_cache
@@ -42,41 +45,63 @@ def authoritydashboard(request):
         return redirect("home")
 
     with connection.cursor() as cursor:
-        # total employees = every row in the employee table
         cursor.execute("SELECT COUNT(*) FROM employee")
         total_employees = cursor.fetchone()[0]
 
-        # staff = rows in the staff table; workers = everyone else
         cursor.execute("SELECT COUNT(*) FROM staff")
         staff_count = cursor.fetchone()[0]
 
-        # how many employees in each department
         cursor.execute("SELECT department, COUNT(*) FROM employee GROUP BY department")
         dept_rows = cursor.fetchall()
 
     worker_count = total_employees - staff_count
 
-    # normalise names (admin / Admin -> Admin) and add up the counts
+    #count employees in each department
     counts = {}
-    for dept, n in dept_rows:
-        key = dept.strip().title()
-        counts[key] = counts.get(key, 0) + n
+    for row in dept_rows:
+        dept_name = row[0]
+        how_many = row[1]
+        dept_name = dept_name.strip().title()
+        if dept_name in counts:
+            counts[dept_name] = counts[dept_name] + how_many
+        else:
+            counts[dept_name] = how_many
 
-    # always show these departments (0 if nobody), then any other department found
+    #the list of departments to show
     names = ["Sewing", "Cutting", "Finishing", "Quality", "Admin", "Finance"]
-    for key in counts:
-        if key not in names:
-            names.append(key)
+    for dept_name in counts:
+        if dept_name not in names:
+            names.append(dept_name)
 
-    biggest = max(counts.values()) if counts else 0
+    # find biggest department
+    biggest = 0
+    for number in counts.values():
+        if number > biggest:
+            biggest = number
+
+    # make one bar for each department
     dept_bars = []
     for name in names:
-        n = counts.get(name, 0)
-        percent = int(n * 100 / biggest) if biggest else 0
-        dept_bars.append({"name": name, "count": n, "percent": percent})
+        if name in counts:
+            n = counts[name]
+        else:
+            n = 0
+
+        if biggest > 0:
+            percent = n * 100 // biggest
+        else:
+            percent = 0
+
+        bar = {"name": name, "count": n, "percent": percent}
+        dept_bars.append(bar)
+
+    # production lines (0 for now)
+    production_lines = []
+    for i in range(1, 5):
+        line = {"name": "Line " + str(i), "qty": 0, "percent": 0}
+        production_lines.append(line)
 
     context = {
-        # finance, attendance and production tables are not built yet -> 0
         "total_income": 0,
         "total_expense": 0,
         "total_assets": 0,
@@ -87,7 +112,7 @@ def authoritydashboard(request):
         "staff_count": staff_count,
         "worker_count": worker_count,
         "dept_bars": dept_bars,
-        "production_lines": [{"name": "Line %d" % i, "qty": 0, "percent": 0} for i in range(1, 5)],
+        "production_lines": production_lines,
     }
     return render(request, "authoritydashboard.html", context)
 
@@ -124,7 +149,11 @@ def addemployee(request):
 
     fields = ["name", "nid", "mobile", "joining_date", "department",
               "designation", "salary", "can_signup"]
-    form = {f: request.POST.get(f, "").strip() for f in fields}
+    form = {}
+    for f in fields:
+        value = request.POST.get(f, "")
+        value = value.strip()
+        form[f] = value
 
     error = None
     salary = None
@@ -183,7 +212,11 @@ def updateemployee(request, emp_id):
         return redirect("employees")
 
     fields = ["name", "designation", "department", "salary"]
-    form = {f: request.POST.get(f, "").strip() for f in fields}
+    form = {}
+    for f in fields:
+        value = request.POST.get(f, "")
+        value = value.strip()
+        form[f] = value
     form["emp_id"] = emp_id
 
     error = None
@@ -216,13 +249,13 @@ def updateemployee(request, emp_id):
                         messages.success(request, "No changes were made.")
                         return redirect("employees")
 
-                    # the new values replace the old ones in the employee table
+                
                     cursor.execute(
                         "UPDATE employee SET name = %s, designation = %s, department = %s, salary = %s "
                         "WHERE emp_id = %s",
                         list(new) + [emp_id],
                     )
-                    # the old values are kept in the staff_change log (only staff have a history)
+                    
                     cursor.execute("SELECT 1 FROM staff WHERE emp_id = %s", [emp_id])
                     if cursor.fetchone():
                         cursor.execute(
@@ -237,7 +270,7 @@ def updateemployee(request, emp_id):
         except DataError:
             error = "One of the values is not valid. Please check the numbers."
 
-    # something went wrong: show the Employees page again with the update pop-up open
+    # show the Employees page again with the update pop-up open
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT name, designation, department, salary FROM employee WHERE emp_id = %s",
@@ -267,7 +300,7 @@ def deleteemployee(request, emp_id):
             if row is None:
                 messages.error(request, "That employee no longer exists.")
                 return redirect("employees")
-            # write the log first, then remove the employee (staff row goes with it)
+            
             cursor.execute(
                 "INSERT INTO staff_change (emp_id, changed_by, operation, old_salary, old_dept, old_designation) "
                 "VALUES (%s, %s, 'Delete', %s, %s, %s)",
