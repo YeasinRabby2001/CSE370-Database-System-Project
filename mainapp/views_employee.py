@@ -8,26 +8,46 @@ from django.views.decorators.cache import never_cache
 
 
 def load_employees():
+    # Every employee. A person is either Staff (a row in the staff table)
+    # or a Worker (a row in the worker table).
+    # Columns: 0 id, 1 name, 2 mobile, 3 department, 4 designation, 5 salary,
+    #          6 status, 7 joining date, 8 type, 9 can sign up,
+    #          10 worker type, 11 line no
     with connection.cursor() as cursor:
         cursor.execute(
             """
             SELECT e.emp_id, e.name, e.mobile, e.department, e.designation,
                    e.salary, e.status, e.joining_date,
-                   CASE WHEN s.emp_id IS NOT NULL THEN 'Staff' ELSE 'Worker' END,
-                   e.can_signup
+                   CASE WHEN s.emp_id IS NOT NULL THEN 'Staff'
+                        WHEN w.emp_id IS NOT NULL THEN 'Worker'
+                        ELSE 'Unknown' END,
+                   e.can_signup, w.worker_type, w.line_no
             FROM employee e
             LEFT JOIN staff s ON s.emp_id = e.emp_id
+            LEFT JOIN worker w ON w.emp_id = e.emp_id
             ORDER BY e.emp_id
             """
         )
         return cursor.fetchall()
 
 
+def employee_lists():
+    # split everybody into two lists: the staffs and the workers
+    staffs = []
+    workers = []
+    for row in load_employees():
+        if row[8] == "Worker":
+            workers.append(row)
+        else:
+            staffs.append(row)
+    return {"staffs": staffs, "workers": workers}
+
+
 @never_cache
 def employees(request):
     if "authority_mobile" not in request.session:
         return redirect("home")
-    return render(request, "employees.html", {"employees": load_employees()})
+    return render(request, "employees.html", employee_lists())
 
 
 @never_cache
@@ -37,17 +57,37 @@ def addemployee(request):
     if request.method != "POST":
         return redirect("employees")
 
+    # read the form
     fields = ["name", "nid", "mobile", "joining_date", "department",
-              "designation", "salary", "can_signup"]
+              "designation", "salary", "can_signup", "emp_type",
+              "worker_type", "line_no"]
     form = {}
     for f in fields:
         value = request.POST.get(f, "")
         value = value.strip()
         form[f] = value
 
+    # no type chosen means Staff
+    if form["emp_type"] == "":
+        form["emp_type"] = "Staff"
+
+    # a worker never logs in, so a worker can never sign up
+    if form["emp_type"] == "Worker":
+        form["can_signup"] = "No"
+
+    # these fields must always be filled
+    must_fill = ["name", "nid", "mobile", "joining_date", "department",
+                 "designation", "salary", "can_signup"]
+    some_empty = False
+    for f in must_fill:
+        if form[f] == "":
+            some_empty = True
+
+    # check the values
     error = None
     salary = None
-    if not all(form.values()):
+    line_no = None
+    if some_empty:
         error = "Please fill in every field."
     elif not re.fullmatch(r"01[0-9]{9}", form["mobile"]):
         error = "Mobile number must be exactly 11 digits and start with 01."
@@ -55,6 +95,14 @@ def addemployee(request):
         error = "NID must be 10, 13 or 17 digits."
     elif form["can_signup"] not in ("Yes", "No"):
         error = "Allowed to sign up must be Yes or No."
+    elif form["emp_type"] not in ("Staff", "Worker"):
+        error = "Type must be Staff or Worker."
+    elif form["emp_type"] == "Worker" and form["worker_type"] == "":
+        error = "Please write the worker type."
+    elif form["emp_type"] == "Worker" and len(form["worker_type"]) > 30:
+        error = "Worker type can have 30 characters at most."
+    elif form["emp_type"] == "Worker" and form["line_no"] != "" and not re.fullmatch(r"[0-9]{1,5}", form["line_no"]):
+        error = "Line no must be a whole number."
     else:
         try:
             salary = Decimal(form["salary"])
@@ -63,6 +111,10 @@ def addemployee(request):
         except InvalidOperation:
             error = "Salary must be a number that is not negative."
 
+    if error is None and form["line_no"] != "":
+        line_no = int(form["line_no"])
+
+    # save
     if error is None:
         try:
             with transaction.atomic():
@@ -74,13 +126,22 @@ def addemployee(request):
                          salary, form["department"], form["designation"], form["can_signup"]],
                     )
                     emp_id = cursor.lastrowid
-                    cursor.execute("INSERT INTO staff (emp_id) VALUES (%s)", [emp_id])
-                    cursor.execute(
-                        "INSERT INTO staff_change (emp_id, changed_by, operation, new_salary, new_dept, new_designation) "
-                        "VALUES (%s, %s, 'Add', %s, %s, %s)",
-                        [emp_id, request.session["designation"], salary,
-                         form["department"], form["designation"]],
-                    )
+
+                    if form["emp_type"] == "Staff":
+                        # a staff member: a row in staff, and the change is logged
+                        cursor.execute("INSERT INTO staff (emp_id) VALUES (%s)", [emp_id])
+                        cursor.execute(
+                            "INSERT INTO staff_change (emp_id, changed_by, operation, new_salary, new_dept, new_designation) "
+                            "VALUES (%s, %s, 'Add', %s, %s, %s)",
+                            [emp_id, request.session["designation"], salary,
+                             form["department"], form["designation"]],
+                        )
+                    else:
+                        # a worker: a row in worker
+                        cursor.execute(
+                            "INSERT INTO worker (emp_id, worker_type, line_no) VALUES (%s, %s, %s)",
+                            [emp_id, form["worker_type"], line_no],
+                        )
             messages.success(request, "Employee added.")
             return redirect("employees")
         except IntegrityError:
@@ -89,9 +150,11 @@ def addemployee(request):
             error = "One of the values is not valid. Please check the date and the numbers."
 
     # something went wrong: show the Employees page again with the pop-up open
-    return render(request, "employees.html", {
-        "employees": load_employees(), "error": error, "form": form, "show_modal": True,
-    })
+    context = employee_lists()
+    context["error"] = error
+    context["form"] = form
+    context["show_modal"] = True
+    return render(request, "employees.html", context)
 
 
 @never_cache
@@ -109,9 +172,14 @@ def updateemployee(request, emp_id):
         form[f] = value
     form["emp_id"] = emp_id
 
+    some_empty = False
+    for f in fields:
+        if form[f] == "":
+            some_empty = True
+
     error = None
     salary = None
-    if not all(form[f] for f in fields):
+    if some_empty:
         error = "Please fill in every field."
     else:
         try:
@@ -134,18 +202,19 @@ def updateemployee(request, emp_id):
                         messages.error(request, "That employee no longer exists.")
                         return redirect("employees")
 
+                    # nothing changed?
                     new = (form["name"], form["designation"], form["department"], salary)
                     if tuple(old) == new:
                         messages.success(request, "No changes were made.")
                         return redirect("employees")
 
-                
                     cursor.execute(
                         "UPDATE employee SET name = %s, designation = %s, department = %s, salary = %s "
                         "WHERE emp_id = %s",
-                        list(new) + [emp_id],
+                        [form["name"], form["designation"], form["department"], salary, emp_id],
                     )
-                    
+
+                    # only a staff member's change goes to the staff_change log
                     cursor.execute("SELECT 1 FROM staff WHERE emp_id = %s", [emp_id])
                     if cursor.fetchone():
                         cursor.execute(
@@ -167,10 +236,12 @@ def updateemployee(request, emp_id):
             [emp_id],
         )
         current = cursor.fetchone()
-    return render(request, "employees.html", {
-        "employees": load_employees(), "update_error": error,
-        "uform": form, "ucur": current, "show_update": True,
-    })
+    context = employee_lists()
+    context["update_error"] = error
+    context["uform"] = form
+    context["ucur"] = current
+    context["show_update"] = True
+    return render(request, "employees.html", context)
 
 
 @never_cache
@@ -190,12 +261,17 @@ def deleteemployee(request, emp_id):
             if row is None:
                 messages.error(request, "That employee no longer exists.")
                 return redirect("employees")
-            
-            cursor.execute(
-                "INSERT INTO staff_change (emp_id, changed_by, operation, old_salary, old_dept, old_designation) "
-                "VALUES (%s, %s, 'Delete', %s, %s, %s)",
-                [emp_id, request.session["designation"], row[1], row[2], row[3]],
-            )
+
+            # only a staff member's delete goes to the staff_change log
+            cursor.execute("SELECT 1 FROM staff WHERE emp_id = %s", [emp_id])
+            if cursor.fetchone():
+                cursor.execute(
+                    "INSERT INTO staff_change (emp_id, changed_by, operation, old_salary, old_dept, old_designation) "
+                    "VALUES (%s, %s, 'Delete', %s, %s, %s)",
+                    [emp_id, request.session["designation"], row[1], row[2], row[3]],
+                )
+
+            # the staff or worker row is removed with the employee (ON DELETE CASCADE)
             cursor.execute("DELETE FROM employee WHERE emp_id = %s", [emp_id])
     messages.success(request, "Employee " + row[0] + " deleted.")
     return redirect("employees")

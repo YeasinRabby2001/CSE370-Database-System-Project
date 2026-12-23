@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.db import connection
 from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
@@ -19,6 +21,10 @@ def authoritydashboard(request):
 
         cursor.execute("SELECT department, COUNT(*) FROM employee GROUP BY department")
         dept_rows = cursor.fetchall()
+
+        # how many people have an attendance record today
+        cursor.execute("SELECT COUNT(*) FROM attendance WHERE att_date = %s", [date.today().isoformat()])
+        present_today = cursor.fetchone()[0]
 
         # finance requests that are still waiting for decisions
         cursor.execute("SELECT COUNT(*) FROM finance_request WHERE status = 'Pending'")
@@ -76,8 +82,8 @@ def authoritydashboard(request):
         "total_expense": sum_of(load_books("Expense")),
         "total_assets": sum_of(load_books("Assets")),
         "pending_count": pending_count,
-        "present_today": 0,
-        "absent_today": 0,
+        "present_today": present_today,
+        "absent_today": total_employees - present_today,
         "total_employees": total_employees,
         "staff_count": staff_count,
         "worker_count": worker_count,

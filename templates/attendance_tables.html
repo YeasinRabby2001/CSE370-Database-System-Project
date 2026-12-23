@@ -1,0 +1,27 @@
+<section class="sec">
+<header><h2>Staffs</h2><span class="pill cnt">{{ staff_rows|length }} present</span></header>
+{% if staff_rows %}
+<div class="tw"><table>
+<thead><tr><th>Name</th><th>ID</th><th>Department</th><th>Designation</th><th>In time</th><th>Out time</th><th>Break</th><th>Night shift</th><th>Date</th></tr></thead>
+<tbody>
+{% for r in staff_rows %}
+<tr><td>{{ r.name }}</td><td>{{ r.id }}</td><td>{{ r.dept }}</td><td>{{ r.designation }}</td><td>{{ r.in_time }}</td><td>{% if r.out_time %}{{ r.out_time }}{% else %}—{% endif %}</td><td>{% if r.break_text %}{{ r.break_text }}{% else %}—{% endif %}</td><td>{{ r.night }}</td><td>{{ r.date }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}<div class="empty">No staff attendance on this date.</div>{% endif %}
+</section>
+
+<section class="sec">
+<header><h2>Workers</h2><span class="pill cnt">{{ worker_rows|length }} present</span></header>
+{% if worker_rows %}
+<div class="tw"><table>
+<thead><tr><th>Name</th><th>ID</th><th>Department</th><th>Type</th><th>In time</th><th>Out time</th><th>Break</th><th>Night shift</th><th>Date</th></tr></thead>
+<tbody>
+{% for r in worker_rows %}
+<tr><td>{{ r.name }}</td><td>{{ r.id }}</td><td>{{ r.dept }}</td><td>{{ r.worker_type }}</td><td>{{ r.in_time }}</td><td>{% if r.out_time %}{{ r.out_time }}{% else %}—{% endif %}</td><td>{% if r.break_text %}{{ r.break_text }}{% else %}—{% endif %}</td><td>{{ r.night }}</td><td>{{ r.date }}</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% else %}<div class="empty">No worker attendance on this date.</div>{% endif %}
+</section>

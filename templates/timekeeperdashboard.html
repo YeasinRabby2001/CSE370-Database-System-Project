@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timekeeper dashboard | GarmentOS · Heaven Fashion Limited</title>
+<style>
+ :root { --navy:#0d2236; --navy-2:#163652; --gold:#f2b632; --cream:#fbf6ea; --ink:#1b2430; --muted:#5e6a78; --line:#e3dccb; --red:#d9473f; }
+ * { box-sizing:border-box; margin:0; padding:0; }
+ body { font-family:"Helvetica Neue","Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); background:var(--cream); line-height:1.5; font-size:15px; }
+ .top { background:var(--navy); color:#fff; padding:16px 30px; display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:3px dashed var(--gold); flex-wrap:wrap; }
+ .top h1 { font-size:20px; }
+ .top small { color:#b4c4d6; }
+ .top .right { display:flex; gap:10px; align-items:center; }
+ .btn { display:inline-block; padding:8px 18px; border-radius:6px; font-weight:700; border:2px solid var(--gold); background:var(--gold); color:#231a00; text-decoration:none; font-size:14px; cursor:pointer; font-family:inherit; }
+ .btn.plain { background:#fff; border-color:#cdd5df; color:var(--muted); }
+ .btn.sm { padding:3px 10px; font-size:12px; }
+ .btn.del { background:#fff; border-color:var(--red); color:var(--red); }
+ .btn[disabled] { opacity:.55; cursor:not-allowed; }
+ .wrap { max-width:1200px; margin:28px auto; padding:0 24px; }
+ .sec { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:24px; overflow:hidden; }
+ .sec > header { padding:14px 20px; border-bottom:1px solid var(--line); }
+ .sec h2 { font-size:18px; color:var(--navy); }
+ .tw { overflow-x:auto; }
+ table { width:100%; border-collapse:collapse; font-size:14px; }
+ th { text-align:left; font-size:12.5px; color:var(--muted); background:#f7f9fa; padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+ td { padding:10px 14px; border-bottom:1px solid #edf1f3; vertical-align:top; }
+ tr:last-child td { border-bottom:0; }
+ td.n, th.n { text-align:right; white-space:nowrap; }
+ .empty { padding:22px; text-align:center; color:var(--muted); }
+ .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+ .s-Pending { background:#fff1bf; color:#7a5a00; }
+ .s-Accepted { background:#d7f1df; color:#14622c; }
+ .s-Rejected { background:#fddcd9; color:#9c2420; }
+ .s-Deleted { background:#e8eef1; color:#5e6a78; }
+ .tag { font-size:12px; font-weight:700; padding:2px 8px; border-radius:5px; background:#e8eef1; }
+ .wait { color:#7a5a00; font-weight:600; font-size:13px; }
+ .rej { color:#9c2420; font-weight:600; font-size:13px; }
+ .flash { background:#e6f5ec; border:2px solid #3b8f72; color:#1d5b44; padding:12px 16px; border-radius:6px; margin-bottom:18px; font-weight:600; }
+ .flash.error { background:#fdeceb; border-color:var(--red); color:#8c2520; }
+ .grid3 { display:grid; grid-template-columns:1fr; gap:0; }
+ dialog { border:0; border-radius:10px; padding:0; width:min(460px,92vw); margin:auto; box-shadow:0 30px 70px rgba(0,0,0,.45); }
+ dialog::backdrop { background:rgba(8,21,31,.72); }
+ .dlg-head { background:var(--navy); color:#fff; padding:18px 24px; border-bottom:3px dashed var(--gold); }
+ .dlg-head p { color:#b4c4d6; font-size:13px; }
+ .dlg-body { padding:22px 24px 24px; }
+ label { display:block; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+ input, select { width:100%; padding:10px 12px; border:1.5px solid #cdd5df; border-radius:6px; font:inherit; margin-bottom:14px; }
+ .error { color:#b3261e; font-weight:600; margin-bottom:14px; }
+ .actions { display:flex; gap:10px; margin-top:4px; }
+ .actions .btn { flex:1; text-align:center; }
+ .cnt { background:#d7f1df; color:#14622c; }
+ .datebar { display:flex; align-items:center; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+ .datebar label { margin:0; }
+ .datebar input { width:auto; margin:0; }
+ .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+ .note { background:#fff6d6; border:1px solid #ecd27a; color:#6b5200; border-radius:6px; padding:8px 12px; font-size:13px; margin-bottom:14px; min-height:20px; }
+ dialog { max-height:92vh; overflow:auto; }
+ input[readonly] { background:#f0f2f4; color:#5e6a78; }
+ select[disabled] { background:#f0f2f4; color:#5e6a78; }
+ [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+ <div><h1>GarmentOS · Attendance</h1><small>{{ request.session.name }} · {{ request.session.department }} · {{ request.session.designation }}</small></div>
+ <div class="right">
+ <button class="btn" type="button" id="openMark">+ Add</button>
+ <a class="btn plain" href="{% url 'logout' %}">Logout</a>
+ </div>
+</header>
+
+<div class="wrap">
+ {% if messages %}
+ {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+ {% endif %}
+
+ <form class="datebar" method="get">
+ <label for="d">Date</label>
+ <input type="date" id="d" name="date" value="{{ att_date }}" max="{{ today }}" onchange="this.form.submit()">
+ <noscript><button class="btn" type="submit">Show</button></noscript>
+ </form>
+
+ {% include "attendance_tables.html" %}
+</div>
+
+<!-- Add popup -->
+<dialog id="markDialog">
+ <div class="dlg-head">
+ <h3>Mark attendance</h3>
+ <p>Choose who it is, check the ID and department, then save.</p>
+ </div>
+ <form class="dlg-body" id="markForm" method="post" action="{% url 'markattendance' %}" novalidate>
+ {% csrf_token %}
+
+ <label for="m-group">Staff or worker</label>
+ <select id="m-group">
+ <option value="Staff">Staff</option>
+ <option value="Worker">Worker</option>
+ </select>
+
+ <label for="m-name">Name</label>
+ <select id="m-name" name="emp_id"></select>
+
+ <div class="two">
+ <div><label for="m-id">ID</label><input id="m-id" readonly></div>
+ <div><label for="m-dept">Department</label><input id="m-dept" readonly></div>
+ </div>
+
+ <label for="m-date">Date</label>
+ <input type="date" id="m-date" name="att_date" max="{{ today }}" value="{{ att_date }}">
+
+ <p class="note" id="m-msg"></p>
+
+ <div class="two">
+ <div><label for="m-in">In time</label><input type="time" id="m-in" name="in_time"></div>
+ <div><label for="m-out">Out time</label><input type="time" id="m-out" name="out_time"></div>
+ </div>
+
+ <label for="m-break">Break time (minutes)</label>
+ <input type="number" id="m-break" name="break_minutes" min="0" step="5">
+
+ <label for="m-night">Night shift</label>
+ <select id="m-night" name="night_shift">
+ <option value="No">No</option>
+ <option value="Yes">Yes</option>
+ </select>
+
+ <div id="m-nightbox" hidden>
+ <label for="m-nightmin">Night working minutes</label>
+ <input type="number" id="m-nightmin" name="night_minutes" min="0" step="5">
+ </div>
+
+ <div class="actions">
+ <button class="btn plain" type="button" id="m-cancel">Cancel</button>
+ <button class="btn" type="submit" id="m-save">Save</button>
+ </div>
+ </form>
+</dialog>
+
+{{ staff_options|json_script:"staffData" }}
+{{ worker_options|json_script:"workerData" }}
+
+<script>
+ var dlg = document.getElementById('markDialog');
+ var staffPeople = JSON.parse(document.getElementById('staffData').textContent);
+ var workerPeople = JSON.parse(document.getElementById('workerData').textContent);
+ var lookupUrl = "{% url 'attendancelookup' %}";
+
+ var group = document.getElementById('m-group');
+ var nameBox = document.getElementById('m-name');
+ var idBox = document.getElementById('m-id');
+ var deptBox = document.getElementById('m-dept');
+ var dateBox = document.getElementById('m-date');
+ var msgBox = document.getElementById('m-msg');
+ var inBox = document.getElementById('m-in');
+ var outBox = document.getElementById('m-out');
+ var breakBox = document.getElementById('m-break');
+ var nightBox = document.getElementById('m-night');
+ var nightMinBox = document.getElementById('m-nightmin');
+ var nightWrap = document.getElementById('m-nightbox');
+ var saveBtn = document.getElementById('m-save');
+ var lastAsk = 0;
+
+ // the current time as HH:MM, for the time boxes
+ function nowTime() {
+ var d = new Date();
+ var h = String(d.getHours()).padStart(2, '0');
+ var m = String(d.getMinutes()).padStart(2, '0');
+ return h + ':' + m;
+ }
+
+ function showNight() { nightWrap.hidden = (nightBox.value !== 'Yes'); }
+
+ // fill the name dropdown with the staffs or with the workers
+ function fillNames() {
+ var list = (group.value === 'Staff') ? staffPeople : workerPeople;
+ nameBox.innerHTML = '';
+ var first = document.createElement('option');
+ first.value = '';
+ first.textContent = 'Choose a name...';
+ nameBox.appendChild(first);
+ list.forEach(function (p) {
+ var opt = document.createElement('option');
+ opt.value = p.id;
+ opt.textContent = p.name + ' (' + p.id + ')';
+ opt.setAttribute('data-dept', p.dept);
+ nameBox.appendChild(opt);
+ });
+ pickName();
+ }
+
+ // show the ID and department of the chosen person, then look for a saved record
+ function pickName() {
+ var opt = nameBox.options[nameBox.selectedIndex];
+ if (nameBox.value === '') {
+ idBox.value = '';
+ deptBox.value = '';
+ } else {
+ idBox.value = nameBox.value;
+ deptBox.value = opt.getAttribute('data-dept');
+ }
+ lookup();
+ }
+
+ // the boxes when there is nothing saved yet
+ function stateNew(text) {
+ msgBox.textContent = text;
+ inBox.value = nowTime();  inBox.readOnly = false;
+ outBox.value = '';        outBox.readOnly = false;
+ breakBox.value = '';      breakBox.readOnly = false;
+ nightBox.value = 'No';    nightBox.disabled = false;
+ nightMinBox.value = '';   nightMinBox.readOnly = false;
+ showNight();
+ saveBtn.hidden = false;
+ }
+
+ // the in time is saved: the out time can be added
+ function stateInOnly(d) {
+ msgBox.textContent = 'The in time is already saved and cannot be changed. Add the out time and the break.';
+ inBox.value = d.in_time;  inBox.readOnly = true;
+ outBox.value = nowTime(); outBox.readOnly = false;
+ breakBox.value = '';      breakBox.readOnly = false;
+ nightBox.value = 'No';    nightBox.disabled = false;
+ nightMinBox.value = '';   nightMinBox.readOnly = false;
+ showNight();
+ saveBtn.hidden = false;
+ }
+
+ // the record is complete: show it, nothing can be changed
+ function stateComplete(d) {
+ msgBox.textContent = 'This record is complete. Nothing can be changed.';
+ inBox.value = d.in_time;           inBox.readOnly = true;
+ outBox.value = d.out_time;         outBox.readOnly = true;
+ breakBox.value = d.break_minutes;  breakBox.readOnly = true;
+ nightBox.value = d.night_shift;    nightBox.disabled = true;
+ nightMinBox.value = d.night_minutes; nightMinBox.readOnly = true;
+ showNight();
+ saveBtn.hidden = true;
+ }
+
+ // ask the server: is there a record for this person on this date?
+ function lookup() {
+ if (nameBox.value === '' || dateBox.value === '') {
+ stateNew('Choose a name and a date.');
+ return;
+ }
+ lastAsk = lastAsk + 1;
+ var thisAsk = lastAsk;
+ var url = lookupUrl + '?emp_id=' + encodeURIComponent(nameBox.value) + '&date=' + encodeURIComponent(dateBox.value);
+ fetch(url, { credentials: 'same-origin' })
+ .then(function (r) { return r.json(); })
+ .then(function (d) {
+ if (thisAsk !== lastAsk) { return; }   // an older answer: ignore it
+ if (!d.exists) {
+ stateNew('No attendance is saved for this person on this date yet.');
+ } else if (d.out_time === '') {
+ stateInOnly(d);
+ } else {
+ stateComplete(d);
+ }
+ })
+ .catch(function () { msgBox.textContent = 'Could not check the saved record. Please try again.'; });
+ }
+
+ document.getElementById('openMark').addEventListener('click', function () {
+ group.value = 'Staff';
+ dateBox.value = "{{ att_date }}";
+ fillNames();
+ dlg.showModal();
+ });
+ document.getElementById('m-cancel').addEventListener('click', function () { dlg.close(); });
+ dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+ group.addEventListener('change', fillNames);
+ nameBox.addEventListener('change', pickName);
+ dateBox.addEventListener('change', lookup);
+ nightBox.addEventListener('change', showNight);
+
+ window.addEventListener('pageshow', function (e) {
+ if (e.persisted) { window.location.reload(); }
+ });
+</script>
+</body>
+</html>

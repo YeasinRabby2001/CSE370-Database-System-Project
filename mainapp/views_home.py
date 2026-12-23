@@ -2,6 +2,8 @@ from django.db import connection
 from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
 
+from .views_attendance import is_timekeeper_designation, record_own_attendance
+
 
 @never_cache
 def index(request):
@@ -70,6 +72,11 @@ def login_view(request):
         request.session["name"] = emp[1]
         request.session["department"] = emp[2]
         request.session["designation"] = emp[3]
+
+        # a Timekeeper: his own in time is saved by itself, then his own dashboard
+        if is_timekeeper_designation(emp[3]):
+            record_own_attendance(emp[0])
+            return redirect("timekeeperdashboard")
 
         # Finance and Admin staff share one dashboard
         department = emp[2].strip().title()

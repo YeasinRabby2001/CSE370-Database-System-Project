@@ -66,6 +66,8 @@ form.f label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}form
 .back{margin-bottom:16px}.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin-bottom:18px}.kv dt{color:var(--mut)}.kv dd{margin:0}
 .q{font:600 16px Georgia,serif;margin:14px 0}
 [hidden]{display:none!important}
+.addbar{display:flex;justify-content:flex-end;margin-bottom:16px}
+.wb{grid-column:2;display:grid;gap:12px}
 dialog{border:0;border-radius:12px;padding:0;width:min(720px,94vw);box-shadow:0 20px 60px #10202c55;color:var(--ink)}
 dialog::backdrop{background:#10202c99}
 dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
@@ -77,7 +79,7 @@ dialog .sub{font-size:14px;margin:0 0 8px;color:var(--mut);font-family:inherit;f
 dialog .cur{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:20px}
 .err{background:var(--rb);color:var(--rt);border:1px solid #f0aaa5;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-weight:600}
 @media(max-width:960px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:12px}.brand{border:0;padding:0 8px 10px;margin:0}
-.menu{display:flex;flex-wrap:wrap;gap:4px}.menu hr{display:none}.menu a{margin:0;padding:7px 11px}.grid2{grid-template-columns:1fr}.wrap,.top{padding-left:18px;padding-right:18px}.top{position:static}form.f{grid-template-columns:1fr}}
+.menu{display:flex;flex-wrap:wrap;gap:4px}.menu hr{display:none}.menu a{margin:0;padding:7px 11px}.grid2{grid-template-columns:1fr}.wrap,.top{padding-left:18px;padding-right:18px}.top{position:static}form.f{grid-template-columns:1fr}.wb{grid-column:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -85,7 +87,7 @@ dialog .cur{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;pa
 <div class="app">
 <aside class="side">
 <div class="brand"><div class="logo">G</div><div><b>GarmentOS</b><small>Heaven Fashion Limited</small></div></div>
-<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="{% url 'financerequests' %}"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="{% url 'financerecords' %}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="{% url 'employees' %}" class=on><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
+<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="{% url 'financerequests' %}"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="{% url 'financerecords' %}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="{% url 'employees' %}" class=on><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="{% url 'attendance' %}"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
 </aside>
 <div class="main">
 <header class="top">
@@ -97,24 +99,50 @@ dialog .cur{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;pa
 {% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
 
 
-<section class="sec" id="employees">
-<header><h2>All employees</h2><button class="btn pri" type="button" id="openAdd">+ Add employee</button></header>
+<div class="addbar"><button class="btn pri" type="button" id="openAdd">+ Add employee</button></div>
+
+<section class="sec" id="staffs">
+<header><h2>Staffs</h2><span class="pill s-Approved">{{ staffs|length }} staff</span></header>
 <div class="tw"><table>
-<thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Department</th><th>Designation</th><th class="n">Salary (BDT)</th><th>Status</th><th>Joined</th><th>Type</th><th>Sign-up</th><th>Actions</th></tr></thead>
+<thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Department</th><th>Designation</th><th class="n">Salary (BDT)</th><th>Status</th><th>Joined</th><th>Sign-up</th><th>Actions</th></tr></thead>
 <tbody>
-{% for e in employees %}
+{% for e in staffs %}
 <tr>
 <td>{{ e.0 }}</td><td>{{ e.1 }}</td><td>{{ e.2 }}</td><td>{{ e.3 }}</td><td>{{ e.4 }}</td>
 <td class="n">{{ e.5|floatformat:0 }}</td>
 <td><span class="pill {% if e.6 == 'Active' %}s-Approved{% else %}s-Rejected{% endif %}">{{ e.6 }}</span></td>
-<td>{{ e.7|date:"Y-m-d" }}</td><td><span class="tag">{{ e.8 }}</span></td><td>{{ e.9 }}</td>
+<td>{{ e.7|date:"Y-m-d" }}</td><td>{{ e.9 }}</td>
 <td><div class="act">
 <button class="btn sm upd" type="button" data-id="{{ e.0 }}" data-name="{{ e.1 }}" data-dept="{{ e.3 }}" data-desig="{{ e.4 }}" data-salary="{{ e.5|floatformat:2 }}">Update</button>
 <form method="POST" action="{% url 'deleteemployee' e.0 %}" onsubmit="return confirm('Delete {{ e.1|escapejs }} permanently?')">{% csrf_token %}<button class="btn sm no" type="submit">Delete</button></form>
 </div></td>
 </tr>
 {% empty %}
-<tr><td colspan="11" class="empty">No employees yet. Click "+ Add employee" to add the first one.</td></tr>
+<tr><td colspan="10" class="empty">No staff yet.</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+</section>
+
+<section class="sec" id="workers">
+<header><h2>Workers</h2><span class="pill s-Approved">{{ workers|length }} worker{{ workers|length|pluralize }}</span></header>
+<div class="tw"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Department</th><th>Designation</th><th>Worker type</th><th>Line no</th><th class="n">Salary (BDT)</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+<tbody>
+{% for e in workers %}
+<tr>
+<td>{{ e.0 }}</td><td>{{ e.1 }}</td><td>{{ e.2 }}</td><td>{{ e.3 }}</td><td>{{ e.4 }}</td>
+<td>{{ e.10 }}</td><td>{% if e.11 != None %}{{ e.11 }}{% else %}—{% endif %}</td>
+<td class="n">{{ e.5|floatformat:0 }}</td>
+<td><span class="pill {% if e.6 == 'Active' %}s-Approved{% else %}s-Rejected{% endif %}">{{ e.6 }}</span></td>
+<td>{{ e.7|date:"Y-m-d" }}</td>
+<td><div class="act">
+<button class="btn sm upd" type="button" data-id="{{ e.0 }}" data-name="{{ e.1 }}" data-dept="{{ e.3 }}" data-desig="{{ e.4 }}" data-salary="{{ e.5|floatformat:2 }}">Update</button>
+<form method="POST" action="{% url 'deleteemployee' e.0 %}" onsubmit="return confirm('Delete {{ e.1|escapejs }} permanently?')">{% csrf_token %}<button class="btn sm no" type="submit">Delete</button></form>
+</div></td>
+</tr>
+{% empty %}
+<tr><td colspan="11" class="empty">No workers yet.</td></tr>
 {% endfor %}
 </tbody>
 </table></div>
@@ -135,7 +163,11 @@ dialog .cur{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;pa
 <div><label for="f-desig">Designation *</label><input id="f-desig" name="designation" value="{{ form.designation }}" required></div>
 <div><label for="f-salary">Salary (BDT) *</label><input id="f-salary" name="salary" type="number" min="0" step="500" value="{{ form.salary }}" required></div>
 <div><label for="f-signup">Allowed to sign up? *</label><select id="f-signup" name="can_signup" required><option value="Yes"{% if form.can_signup != 'No' %} selected{% endif %}>Yes</option><option value="No"{% if form.can_signup == 'No' %} selected{% endif %}>No</option></select></div>
-<div><label>Type</label><input value="Staff" disabled></div>
+<div><label for="f-type">Type *</label><select id="f-type" name="emp_type"><option value="Staff"{% if form.emp_type != 'Worker' %} selected{% endif %}>Staff</option><option value="Worker"{% if form.emp_type == 'Worker' %} selected{% endif %}>Worker</option></select></div>
+<div id="workerBoxes" class="wb" hidden>
+<div><label for="f-wtype">Worker type *</label><input id="f-wtype" name="worker_type" maxlength="30" value="{{ form.worker_type }}"></div>
+<div><label for="f-line">Line no</label><input id="f-line" name="line_no" type="number" min="0" step="1" value="{{ form.line_no }}"></div>
+</div>
 <div class="w act"><button class="btn pri" type="submit">Save employee</button><button class="btn" type="button" id="cancelAdd">Cancel</button></div>
 </form>
 </div>
@@ -174,6 +206,18 @@ document.getElementById('openAdd').onclick = function () { dlg.showModal(); };
 document.getElementById('closeAdd').onclick = function () { dlg.close(); };
 document.getElementById('cancelAdd').onclick = function () { dlg.close(); };
 dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+var typeBox = document.getElementById('f-type');
+var workerBoxes = document.getElementById('workerBoxes');
+var wtypeBox = document.getElementById('f-wtype');
+var signupBox = document.getElementById('f-signup');
+function toggleWorker() {
+    var isWorker = (typeBox.value === 'Worker');
+    workerBoxes.hidden = !isWorker;
+    wtypeBox.required = isWorker;
+    if (isWorker) { signupBox.value = 'No'; }
+}
+typeBox.addEventListener('change', toggleWorker);
+toggleWorker();
 {% if show_modal %}dlg.showModal();{% endif %}
 var updDlg = document.getElementById('updDialog');
 var updForm = document.getElementById('updForm');
