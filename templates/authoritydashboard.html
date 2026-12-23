@@ -75,7 +75,7 @@ form.f label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}form
 <div class="app">
 <aside class="side">
 <div class="brand"><div class="logo">G</div><div><b>GarmentOS</b><small>Heaven Fashion Limited</small></div></div>
-<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}" class=on><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="#"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="#"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="{% url 'employees' %}"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
+<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}" class=on><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="{% url 'financerequests' %}"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="{% url 'financerecords' %}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="{% url 'employees' %}"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
 </aside>
 <div class="main">
 <header class="top">
@@ -88,20 +88,18 @@ form.f label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}form
 <div id="dash">
 <p style="margin:0 0 20px;color:var(--mut)">Welcome back, {{ request.session.name }} · {{ request.session.designation }} · {{ request.session.authority_mobile }}</p>
 <div class="cards">
-<a class="card g" href="#records"><span>Total income</span><strong>BDT {{ total_income }}</strong></a>
-<a class="card r" href="#records"><span>Total expense</span><strong>BDT {{ total_expense }}</strong></a>
-<a class="card gold" href="#records"><span>Total assets</span><strong>BDT {{ total_assets }}</strong></a>
+<a class="card g" href="#records"><span>Total income</span><strong>BDT {{ total_income|floatformat:2 }}</strong></a>
+<a class="card r" href="#records"><span>Total expense</span><strong>BDT {{ total_expense|floatformat:2 }}</strong></a>
+<a class="card gold" href="#records"><span>Total assets</span><strong>BDT {{ total_assets|floatformat:2 }}</strong></a>
 <a class="card y" href="#requests"><span>Pending requests</span><strong>{{ pending_count }}</strong></a>
 <a class="card" href="#employees"><span>Total employees</span><strong>{{ total_employees }}</strong></a>
 <a class="card" href="#attendance"><span>Present today</span><strong>{{ present_today }}</strong></a>
 </div>
 <section class="sec" id="requests"><header><h2>Pending finance requests</h2><span class="pill s-Pending">{{ pending_count }} waiting for decisions</span></header>
-<!-- later: loop over pending_requests (req_id, submitted_by, operation, type, amount, description, request_date, approvals) -->
-<div class="empty">No pending requests</div>
+<div class="empty">{% if pending_count %}{{ pending_count }} request(s) are waiting. <a href="{% url 'financerequests' %}">Open Finance Requests</a>{% else %}No pending requests{% endif %}</div>
 </section>
 <section class="sec" id="records"><header><h2>Finance records</h2></header>
-<!-- later: loop over finance_records (fin_id, type, description, amount, record_date, attachment) -->
-<div class="empty">No finance records yet</div></section>
+<div class="empty"><a href="{% url 'financerecords' %}">Open Finance Records</a></div></section>
 <div class="grid2">
 <section class="sec" id="employees"><header><h2>Employees</h2><a class="btn sm pri" href="{% url 'employees' %}">Manage employees</a></header><div class="body">
 {% for d in dept_bars %}<div class="bar"><span>{{ d.name }}</span><div><i style="width:{{ d.percent }}%"></i></div><em>{{ d.count }}</em></div>{% endfor %}

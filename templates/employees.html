@@ -85,7 +85,7 @@ dialog .cur{background:#f7f9fa;border:1px solid var(--line);border-radius:9px;pa
 <div class="app">
 <aside class="side">
 <div class="brand"><div class="logo">G</div><div><b>GarmentOS</b><small>Heaven Fashion Limited</small></div></div>
-<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="#"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="#"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="{% url 'employees' %}" class=on><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
+<nav class="menu" aria-label="Main menu"><a href="{% url 'authoritydashboard' %}"><svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a><a href="{% url 'financerequests' %}"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8M20 12v7H4V5h10"/></svg>Finance Requests</a><a href="{% url 'financerecords' %}"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Finance Records</a><a href="{% url 'employees' %}" class=on><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 010 7M18 14c2.500.700 3.500 2.500 3.500 6"/></svg>Employees</a><a href="#"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Attendance</a><a href="#"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l5 3V8l5 3V5h4v15"/></svg>Production</a><hr><a href="{% url 'logout' %}"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a></nav>
 </aside>
 <div class="main">
 <header class="top">
@@ -201,6 +201,12 @@ updDlg.addEventListener('click', function (e) { if (e.target === updDlg) { updDl
 setUpdateAction({{ uform.emp_id }});
 updDlg.showModal();
 {% endif %}
+// salary arrows move by 500, but any amount (like 32250) can still be saved
+['f-salary', 'u-salary'].forEach(function (id) {
+    var inp = document.getElementById(id);
+    inp.addEventListener('focus', function () { inp.step = '500'; });
+    inp.form.querySelector('button[type=submit]').addEventListener('click', function () { inp.step = 'any'; });
+});
 window.addEventListener('pageshow', function (e) {
     if (e.persisted) { window.location.reload(); }
 });

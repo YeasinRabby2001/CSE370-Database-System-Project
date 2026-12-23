@@ -187,7 +187,7 @@
  .stat:nth-child(2) { border-right: 0; }
  .steps { grid-template-columns: 1fr 1fr; gap: 34px 20px; } .steps::before { display: none; }
  footer .fgrid { grid-template-columns: 1fr; }
- .menu li:not(:last-child) { display: none; }
+ .menu li:not(:nth-last-child(-n+2)) { display: none; }
  }
  @media (max-width: 560px) { .frow { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr; } section { padding: 60px 0; } }
  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; } }
@@ -217,6 +217,7 @@
  <li><a href="#process">How to Order</a></li>
  <li><a href="#contact">Contact</a></li>
  <li><button class="btn btn-gold" type="button" onclick="document.getElementById('login').showModal()">Login</button></li>
+ <li><button class="btn btn-gold" type="button" onclick="document.getElementById('signup').showModal()">Sign up</button></li>
  </ul>
  </div>
 </header>
@@ -370,7 +371,10 @@
  <h3 class="display">Run on GarmentOS</h3>
  <p>Our own management system connects finance, staff, attendance and production under one Authority, so every order and every taka is accounted for.</p>
  </div>
+ <div>
  <button class="btn btn-navy" type="button" onclick="document.getElementById('login').showModal()">Login</button>
+ <button class="btn btn-navy" type="button" style="margin-left:8px" onclick="document.getElementById('signup').showModal()">Sign up</button>
+ </div>
  </div>
 </div>
 
@@ -468,15 +472,39 @@
  </form>
 </dialog>
 
+<!-- Sign up dialog -->
+<dialog id="signup">
+ <div class="dlg-head">
+ <h3 class="display">GarmentOS Sign up</h3>
+ <p>For employees of Heaven Fashion Limited. Use the mobile number and NID the Authority has on record.</p>
+ </div>
+ <form class="dlg-body" method="post" action="{% url 'signup' %}">
+ {% csrf_token %}
+ {% if signup_message %}<p style="color:{% if signup_ok %}#14622c{% else %}#b3261e{% endif %};font-weight:600;margin:0 0 12px">{{ signup_message }}</p>{% endif %}
+ <div class="frow one"><div><label for="s-mobile">Mobile number</label><input id="s-mobile" name="mobile" inputmode="numeric" required></div></div>
+ <div class="frow one"><div><label for="s-nid">NID number</label><input id="s-nid" name="nid" inputmode="numeric" required></div></div>
+ <div class="frow one"><div><label for="s-pass">New password</label><input id="s-pass" name="password" type="password" autocomplete="new-password" required></div></div>
+ <div class="frow one"><div><label for="s-confirm">Confirm password</label><input id="s-confirm" name="confirm" type="password" autocomplete="new-password" required></div></div>
+ <div class="dlg-actions">
+ <button class="btn btn-plain" type="button" onclick="document.getElementById('signup').close()">Cancel</button>
+ <button class="btn btn-navy" type="submit">Sign up</button>
+ </div>
+ </form>
+</dialog>
+
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
  var d = document.getElementById('login');
  {% if show_login %}d.showModal();{% endif %}
  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
 
+ var s = document.getElementById('signup');
+ {% if show_signup %}s.showModal();{% endif %}
+ s.addEventListener('click', function (e) { if (e.target === s) s.close(); });
+
  window.addEventListener('pageshow', function (e) {
  if (e.persisted) { window.location.reload(); }
  });
 </script>
 </body>
-</html>     
+</html>

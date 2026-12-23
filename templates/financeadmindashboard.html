@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance dashboard | GarmentOS · Heaven Fashion Limited</title>
+<style>
+ :root { --navy:#0d2236; --navy-2:#163652; --gold:#f2b632; --cream:#fbf6ea; --ink:#1b2430; --muted:#5e6a78; --line:#e3dccb; --red:#d9473f; }
+ * { box-sizing:border-box; margin:0; padding:0; }
+ body { font-family:"Helvetica Neue","Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); background:var(--cream); line-height:1.5; font-size:15px; }
+ .top { background:var(--navy); color:#fff; padding:16px 30px; display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:3px dashed var(--gold); flex-wrap:wrap; }
+ .top h1 { font-size:20px; }
+ .top small { color:#b4c4d6; }
+ .top .right { display:flex; gap:10px; align-items:center; }
+ .btn { display:inline-block; padding:8px 18px; border-radius:6px; font-weight:700; border:2px solid var(--gold); background:var(--gold); color:#231a00; text-decoration:none; font-size:14px; cursor:pointer; font-family:inherit; }
+ .btn.plain { background:#fff; border-color:#cdd5df; color:var(--muted); }
+ .btn.sm { padding:3px 10px; font-size:12px; }
+ .btn.del { background:#fff; border-color:var(--red); color:var(--red); }
+ .btn[disabled] { opacity:.55; cursor:not-allowed; }
+ .wrap { max-width:1200px; margin:28px auto; padding:0 24px; }
+ .sec { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:24px; overflow:hidden; }
+ .sec > header { padding:14px 20px; border-bottom:1px solid var(--line); }
+ .sec h2 { font-size:18px; color:var(--navy); }
+ .tw { overflow-x:auto; }
+ table { width:100%; border-collapse:collapse; font-size:14px; }
+ th { text-align:left; font-size:12.5px; color:var(--muted); background:#f7f9fa; padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+ td { padding:10px 14px; border-bottom:1px solid #edf1f3; vertical-align:top; }
+ tr:last-child td { border-bottom:0; }
+ td.n, th.n { text-align:right; white-space:nowrap; }
+ .empty { padding:22px; text-align:center; color:var(--muted); }
+ .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+ .s-Pending { background:#fff1bf; color:#7a5a00; }
+ .s-Accepted { background:#d7f1df; color:#14622c; }
+ .s-Rejected { background:#fddcd9; color:#9c2420; }
+ .s-Deleted { background:#e8eef1; color:#5e6a78; }
+ .tag { font-size:12px; font-weight:700; padding:2px 8px; border-radius:5px; background:#e8eef1; }
+ .wait { color:#7a5a00; font-weight:600; font-size:13px; }
+ .rej { color:#9c2420; font-weight:600; font-size:13px; }
+ .flash { background:#e6f5ec; border:2px solid #3b8f72; color:#1d5b44; padding:12px 16px; border-radius:6px; margin-bottom:18px; font-weight:600; }
+ .flash.error { background:#fdeceb; border-color:var(--red); color:#8c2520; }
+ .grid3 { display:grid; grid-template-columns:1fr; gap:0; }
+ dialog { border:0; border-radius:10px; padding:0; width:min(460px,92vw); margin:auto; box-shadow:0 30px 70px rgba(0,0,0,.45); }
+ dialog::backdrop { background:rgba(8,21,31,.72); }
+ .dlg-head { background:var(--navy); color:#fff; padding:18px 24px; border-bottom:3px dashed var(--gold); }
+ .dlg-head p { color:#b4c4d6; font-size:13px; }
+ .dlg-body { padding:22px 24px 24px; }
+ label { display:block; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+ input, select { width:100%; padding:10px 12px; border:1.5px solid #cdd5df; border-radius:6px; font:inherit; margin-bottom:14px; }
+ .error { color:#b3261e; font-weight:600; margin-bottom:14px; }
+ .actions { display:flex; gap:10px; margin-top:4px; }
+ .actions .btn { flex:1; text-align:center; }
+</style>
+</head>
+<body>
+<header class="top">
+ <div><h1>GarmentOS · Finance</h1><small>{{ request.session.name }} · {{ request.session.department }} · {{ request.session.designation }}</small></div>
+ <div class="right">
+ <button class="btn" type="button" onclick="document.getElementById('addDialog').showModal()">+ Add</button>
+ <a class="btn plain" href="{% url 'logout' %}">Logout</a>
+ </div>
+</header>
+
+<div class="wrap">
+ {% if messages %}
+ {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+ {% endif %}
+
+ <!-- Requests: only this person's own records -->
+ <section class="sec">
+ <header><h2>Requests</h2></header>
+ {% if requests %}
+ <div class="tw"><table>
+ <thead><tr>
+ <th>Finance ID</th><th>Request</th><th>Type</th><th>Description</th><th class="n">Amount (BDT)</th>
+ <th>Record date</th><th>Attachment</th><th>Requested on</th><th>Submitted by</th><th>Status</th><th>Actions</th>
+ </tr></thead>
+ <tbody>
+ {% for r in requests %}
+ <tr>
+ <td>{{ r.fin_id }}</td>
+ <td><span class="tag">{{ r.operation }}</span></td>
+ <td>{{ r.type }}</td>
+ <td>{{ r.description }}</td>
+ <td class="n">{{ r.amount|floatformat:2 }}</td>
+ <td>{{ r.record_date|date:"Y-m-d" }}</td>
+ <td>{% if r.attachment %}{{ r.attachment }}{% else %}—{% endif %}</td>
+ <td>{{ r.requested_on|date:"Y-m-d H:i" }}</td>
+ <td>{{ r.submitted_by }}</td>
+ <td><span class="pill s-{{ r.status }}">{{ r.status }}</span></td>
+ <td>
+ {% if r.show_buttons %}
+ <button class="btn sm" type="button" onclick="openEdit(this)"
+ data-fin="{{ r.fin_id }}" data-type="{{ r.type }}" data-description="{{ r.description }}"
+ data-amount="{{ r.amount }}" data-date="{{ r.record_date|date:'Y-m-d' }}">Edit</button>
+ <button class="btn sm del" type="button" onclick="openDelete(this)"
+ data-fin="{{ r.fin_id }}" data-description="{{ r.description }}">Delete</button>
+ {% elif r.pending_by %}
+ {% for d in r.pending_by %}<div class="wait">Pending by {{ d }}</div>{% endfor %}
+ {% elif r.rejected_by %}
+ <div class="rej">Rejected by {{ r.rejected_by|join:" and " }}</div>
+ {% endif %}
+ </td>
+ </tr>
+ {% endfor %}
+ </tbody>
+ </table></div>
+ {% else %}
+ <div class="empty">No requests yet. Press + Add to send your first one.</div>
+ {% endif %}
+ </section>
+
+ <!-- Income, Expense and Assets: every finance and admin staff member sees these -->
+ <div class="grid3">
+ <section class="sec">
+ <header><h2>Incomes</h2></header>
+ {% if incomes %}
+ <div class="tw"><table>
+ <thead><tr><th>ID</th><th>Description</th><th class="n">Amount</th><th>Date</th><th>Attachment</th><th>Added by</th></tr></thead>
+ <tbody>
+ {% for i in incomes %}
+ <tr><td>{{ i.0 }}</td><td>{{ i.1 }}</td><td class="n">{{ i.2|floatformat:2 }}</td><td>{{ i.3|date:"Y-m-d" }}</td><td>{% if i.4 %}{{ i.4 }}{% else %}—{% endif %}</td><td>{{ i.5 }}</td></tr>
+ {% endfor %}
+ </tbody>
+ </table></div>
+ {% else %}<div class="empty">No income records yet.</div>{% endif %}
+ </section>
+
+ <section class="sec">
+ <header><h2>Expenses</h2></header>
+ {% if expenses %}
+ <div class="tw"><table>
+ <thead><tr><th>ID</th><th>Description</th><th class="n">Amount</th><th>Date</th><th>Attachment</th><th>Added by</th></tr></thead>
+ <tbody>
+ {% for i in expenses %}
+ <tr><td>{{ i.0 }}</td><td>{{ i.1 }}</td><td class="n">{{ i.2|floatformat:2 }}</td><td>{{ i.3|date:"Y-m-d" }}</td><td>{% if i.4 %}{{ i.4 }}{% else %}—{% endif %}</td><td>{{ i.5 }}</td></tr>
+ {% endfor %}
+ </tbody>
+ </table></div>
+ {% else %}<div class="empty">No expense records yet.</div>{% endif %}
+ </section>
+
+ <section class="sec">
+ <header><h2>Assets</h2></header>
+ {% if assets %}
+ <div class="tw"><table>
+ <thead><tr><th>ID</th><th>Description</th><th class="n">Amount</th><th>Date</th><th>Attachment</th><th>Added by</th></tr></thead>
+ <tbody>
+ {% for i in assets %}
+ <tr><td>{{ i.0 }}</td><td>{{ i.1 }}</td><td class="n">{{ i.2|floatformat:2 }}</td><td>{{ i.3|date:"Y-m-d" }}</td><td>{% if i.4 %}{{ i.4 }}{% else %}—{% endif %}</td><td>{{ i.5 }}</td></tr>
+ {% endfor %}
+ </tbody>
+ </table></div>
+ {% else %}<div class="empty">No assets yet.</div>{% endif %}
+ </section>
+ </div>
+</div>
+
+<!-- Add popup -->
+<dialog id="addDialog">
+ <div class="dlg-head">
+ <h3>Add a finance record</h3>
+ <p>Every authority must approve it before it is saved.</p>
+ </div>
+ <form class="dlg-body" method="post" action="{% url 'newrequest' %}" novalidate>
+ {% csrf_token %}
+ {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+ <label for="a-type">Type</label>
+ <select id="a-type" name="type" required>
+ <option value="">Choose...</option>
+ <option value="Income" {% if form.type == 'Income' %}selected{% endif %}>Income</option>
+ <option value="Expense" {% if form.type == 'Expense' %}selected{% endif %}>Expense</option>
+ <option value="Assets" {% if form.type == 'Assets' %}selected{% endif %}>Assets</option>
+ </select>
+
+ <label for="a-desc">Description</label>
+ <input id="a-desc" name="description" value="{{ form.description }}" required>
+
+ <label for="a-amount">Amount (BDT)</label>
+ <input id="a-amount" name="amount" type="number" step="500" min="0" value="{{ form.amount }}" required>
+
+ <label for="a-date">Record date</label>
+ <input id="a-date" name="record_date" type="date" value="{{ form.record_date }}" required>
+
+ <div class="actions">
+ <button class="btn plain" type="button" onclick="document.getElementById('addDialog').close()">Cancel</button>
+ <button class="btn" type="submit">Send request</button>
+ </div>
+ </form>
+</dialog>
+
+<!-- Edit popup -->
+<dialog id="editDialog">
+ <div class="dlg-head">
+ <h3>Edit record <span id="e-id"></span></h3>
+ <p>The old values stay in the books until every authority accepts.</p>
+ </div>
+ <form class="dlg-body" id="editForm" method="post" action="" novalidate>
+ {% csrf_token %}
+ <label for="e-type">Type (cannot be changed)</label>
+ <input id="e-type" type="text" value="" readonly style="background:#f0f2f4;color:#5e6a78;">
+
+ <label for="e-desc">Description</label>
+ <input id="e-desc" name="description" required>
+
+ <label for="e-amount">Amount (BDT)</label>
+ <input id="e-amount" name="amount" type="number" step="500" min="0" required>
+
+ <label for="e-date">Record date</label>
+ <input id="e-date" name="record_date" type="date" required>
+
+ <div class="actions">
+ <button class="btn plain" type="button" onclick="document.getElementById('editDialog').close()">Cancel</button>
+ <button class="btn" type="submit">Send edit request</button>
+ </div>
+ </form>
+</dialog>
+
+<!-- Delete popup -->
+<dialog id="deleteDialog">
+ <div class="dlg-head">
+ <h3>Delete record <span id="d-id"></span></h3>
+ <p id="d-desc"></p>
+ </div>
+ <form class="dlg-body" id="deleteForm" method="post" action="">
+ {% csrf_token %}
+ <label for="d-reason">Why do you want to delete it?</label>
+ <input id="d-reason" name="reason" maxlength="255" required>
+
+ <div class="actions">
+ <button class="btn plain" type="button" onclick="document.getElementById('deleteDialog').close()">Cancel</button>
+ <button class="btn del" type="submit">Send delete request</button>
+ </div>
+ </form>
+</dialog>
+
+<script>
+ var addDlg = document.getElementById('addDialog');
+ {% if show_add %}addDlg.showModal();{% endif %}
+
+ // Edit and Delete popups: fill them with the values of the row that was clicked
+ var editUrl = "{% url 'editrequest' 0 %}";
+ var deleteUrl = "{% url 'deleterequest' 0 %}";
+ var editDlg = document.getElementById('editDialog');
+ var deleteDlg = document.getElementById('deleteDialog');
+
+ function openEdit(btn) {
+ var id = btn.getAttribute('data-fin');
+ document.getElementById('editForm').action = editUrl.replace('/0/', '/' + id + '/');
+ document.getElementById('e-id').textContent = id;
+ document.getElementById('e-type').value = btn.getAttribute('data-type');
+ document.getElementById('e-desc').value = btn.getAttribute('data-description');
+ document.getElementById('e-amount').value = btn.getAttribute('data-amount');
+ document.getElementById('e-date').value = btn.getAttribute('data-date');
+ editDlg.showModal();
+ }
+
+ function openDelete(btn) {
+ var id = btn.getAttribute('data-fin');
+ document.getElementById('deleteForm').action = deleteUrl.replace('/0/', '/' + id + '/');
+ document.getElementById('d-id').textContent = id;
+ document.getElementById('d-desc').textContent = btn.getAttribute('data-description');
+ document.getElementById('d-reason').value = '';
+ deleteDlg.showModal();
+ }
+ editDlg.addEventListener('click', function (e) { if (e.target === editDlg) editDlg.close(); });
+ deleteDlg.addEventListener('click', function (e) { if (e.target === deleteDlg) deleteDlg.close(); });
+ addDlg.addEventListener('click', function (e) { if (e.target === addDlg) addDlg.close(); });
+
+ window.addEventListener('pageshow', function (e) {
+ if (e.persisted) { window.location.reload(); }
+ });
+</script>
+</body>
+</html>
