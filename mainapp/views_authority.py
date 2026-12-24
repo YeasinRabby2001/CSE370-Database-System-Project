@@ -22,11 +22,11 @@ def authoritydashboard(request):
         cursor.execute("SELECT department, COUNT(*) FROM employee GROUP BY department")
         dept_rows = cursor.fetchall()
 
-        # how many people have an attendance record today
+        #attendance today
         cursor.execute("SELECT COUNT(*) FROM attendance WHERE att_date = %s", [date.today().isoformat()])
         present_today = cursor.fetchone()[0]
 
-        # finance requests that are still waiting for decisions
+        # finance requests
         cursor.execute("SELECT COUNT(*) FROM finance_request WHERE status = 'Pending'")
         pending_count = cursor.fetchone()[0]
 
@@ -43,19 +43,19 @@ def authoritydashboard(request):
         else:
             counts[dept_name] = how_many
 
-    #the list of departments to show
+    #departments
     names = ["Sewing", "Cutting", "Finishing", "Quality", "Admin", "Finance"]
     for dept_name in counts:
         if dept_name not in names:
             names.append(dept_name)
 
-    # find biggest department
+    
     biggest = 0
     for number in counts.values():
         if number > biggest:
             biggest = number
 
-    # make one bar for each department
+    #bar for each department
     dept_bars = []
     for name in names:
         if name in counts:
@@ -71,7 +71,7 @@ def authoritydashboard(request):
         bar = {"name": name, "count": n, "percent": percent}
         dept_bars.append(bar)
 
-    # production lines (0 for now)
+    # production lines 
     production_lines = []
     for i in range(1, 5):
         line = {"name": "Line " + str(i), "qty": 0, "percent": 0}

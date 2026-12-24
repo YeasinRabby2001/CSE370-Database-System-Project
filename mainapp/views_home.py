@@ -10,12 +10,12 @@ def index(request):
     request.session.flush()
     context = {}
 
-    # a failed login: reopen the login popup with an error
+    # failed login
     if request.GET.get("login") == "failed":
         context["error"] = "Wrong mobile number or password."
         context["show_login"] = True
 
-    # the result of a signup: reopen the signup popup with a message
+    # result of signup
     signup_messages = {
         "ok": "Congratulation! From now on you are an user of HFL",
         "exists": "This user already has an account.",
@@ -36,7 +36,6 @@ def index(request):
 
 @never_cache
 def login_view(request):
-    # opening /login/ directly (GET): log out and go to the home page
     if request.method != "POST":
         request.session.flush()
         return redirect("home")
@@ -44,7 +43,7 @@ def login_view(request):
     mobile = request.POST.get("mobile", "").strip()
     password = request.POST.get("password", "")
 
-    # first check: is this an authority?
+    #authority check
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT designation, name, mobile, password FROM authority WHERE mobile = %s",
@@ -58,7 +57,7 @@ def login_view(request):
         request.session["designation"] = row[0]
         return redirect("authoritydashboard")
 
-    # second check: is this a staff member who has signed up?
+    # staff check
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT emp_id, name, department, designation, status FROM employee "
@@ -73,18 +72,18 @@ def login_view(request):
         request.session["department"] = emp[2]
         request.session["designation"] = emp[3]
 
-        # a Timekeeper: his own in time is saved by itself, then his own dashboard
+        # Timekeeper
         if is_timekeeper_designation(emp[3]):
             record_own_attendance(emp[0])
             return redirect("timekeeperdashboard")
 
-        # Finance and Admin staff share one dashboard
+        # Finance and Admin staff
         department = emp[2].strip().title()
         if department == "Finance" or department == "Admin":
             return redirect("financeadmindashboard")
         return redirect("staffdashboard")
 
-    # wrong login: go back to the home page, which reopens the popup with the error
+    # wrong login
     return redirect("/?login=failed")
 
 

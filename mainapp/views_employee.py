@@ -8,9 +8,7 @@ from django.views.decorators.cache import never_cache
 
 
 def load_employees():
-    # Every employee. A person is either Staff (a row in the staff table)
-    # or a Worker (a row in the worker table).
-    # Columns: 0 id, 1 name, 2 mobile, 3 department, 4 designation, 5 salary,
+    # 0 id, 1 name, 2 mobile, 3 department, 4 designation, 5 salary,
     #          6 status, 7 joining date, 8 type, 9 can sign up,
     #          10 worker type, 11 line no
     with connection.cursor() as cursor:
@@ -32,7 +30,7 @@ def load_employees():
 
 
 def employee_lists():
-    # split everybody into two lists: the staffs and the workers
+    # staffs and the workers
     staffs = []
     workers = []
     for row in load_employees():
@@ -75,7 +73,7 @@ def addemployee(request):
     if form["emp_type"] == "Worker":
         form["can_signup"] = "No"
 
-    # these fields must always be filled
+    # must always be filled
     must_fill = ["name", "nid", "mobile", "joining_date", "department",
                  "designation", "salary", "can_signup"]
     some_empty = False
@@ -128,7 +126,7 @@ def addemployee(request):
                     emp_id = cursor.lastrowid
 
                     if form["emp_type"] == "Staff":
-                        # a staff member: a row in staff, and the change is logged
+                        # a staff member
                         cursor.execute("INSERT INTO staff (emp_id) VALUES (%s)", [emp_id])
                         cursor.execute(
                             "INSERT INTO staff_change (emp_id, changed_by, operation, new_salary, new_dept, new_designation) "
@@ -137,7 +135,7 @@ def addemployee(request):
                              form["department"], form["designation"]],
                         )
                     else:
-                        # a worker: a row in worker
+                        # a worker
                         cursor.execute(
                             "INSERT INTO worker (emp_id, worker_type, line_no) VALUES (%s, %s, %s)",
                             [emp_id, form["worker_type"], line_no],
@@ -149,7 +147,7 @@ def addemployee(request):
         except DataError:
             error = "One of the values is not valid. Please check the date and the numbers."
 
-    # something went wrong: show the Employees page again with the pop-up open
+    # something went wrong
     context = employee_lists()
     context["error"] = error
     context["form"] = form
@@ -229,7 +227,7 @@ def updateemployee(request, emp_id):
         except DataError:
             error = "One of the values is not valid. Please check the numbers."
 
-    # show the Employees page again with the update pop-up open
+    # show the Employees page again
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT name, designation, department, salary FROM employee WHERE emp_id = %s",
@@ -262,7 +260,7 @@ def deleteemployee(request, emp_id):
                 messages.error(request, "That employee no longer exists.")
                 return redirect("employees")
 
-            # only a staff member's delete goes to the staff_change log
+            
             cursor.execute("SELECT 1 FROM staff WHERE emp_id = %s", [emp_id])
             if cursor.fetchone():
                 cursor.execute(
@@ -271,7 +269,6 @@ def deleteemployee(request, emp_id):
                     [emp_id, request.session["designation"], row[1], row[2], row[3]],
                 )
 
-            # the staff or worker row is removed with the employee (ON DELETE CASCADE)
             cursor.execute("DELETE FROM employee WHERE emp_id = %s", [emp_id])
     messages.success(request, "Employee " + row[0] + " deleted.")
     return redirect("employees")
