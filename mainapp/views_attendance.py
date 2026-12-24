@@ -9,17 +9,11 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 
 
-# ===============================================================
-# Small helper functions
-# ===============================================================
-
 def is_timekeeper_designation(designation):
-    # "Time Keeper", "Timekeeper" and "timekeeper" all count
     return designation.replace(" ", "").lower() == "timekeeper"
 
 
 def is_timekeeper(request):
-    # True only for a logged-in, active employee whose designation is Timekeeper
     if "staff_id" not in request.session:
         return False
 
@@ -38,7 +32,6 @@ def is_timekeeper(request):
 
 
 def as_time(value):
-    # MySQL gives a TIME column back in different shapes. Turn any of them into a time
     if value is None:
         return None
     if isinstance(value, timedelta):
@@ -212,9 +205,8 @@ def load_people(table_name, my_id):
     return people
 
 
-# ===============================================================
-# Timekeeper: the dashboard, the Add popup
-# ===============================================================
+
+#the dashboard, the Add popup
 
 @never_cache
 def timekeeperdashboard(request):
@@ -433,10 +425,7 @@ def check_out(in_time, out_time, night_shift, break_minutes, night_minutes):
     return None
 
 
-# ===============================================================
-# Authority: the Attendance page (view only)
-# ===============================================================
-
+# Authority: the Attendance page
 @never_cache
 def attendance(request):
     if "authority_mobile" not in request.session:

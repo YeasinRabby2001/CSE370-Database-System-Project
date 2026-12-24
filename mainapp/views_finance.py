@@ -7,18 +7,11 @@ from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
 
 
-# ===============================================================
-# Small helper functions used by the views below
-# ===============================================================
-
 def can_manage_finance(request):
-    # True only for a logged-in, active employee of the Finance or Admin department
     if "staff_id" not in request.session:
         return False
 
-    # "with ... as cursor" opens the database connection and closes it for us at the end
     with connection.cursor() as cursor:
-        # %s is a blank. Python fills it with the value from the list after the SQL
         cursor.execute(
             "SELECT department, status FROM employee WHERE emp_id = %s",
             [request.session["staff_id"]],
@@ -41,8 +34,7 @@ def can_manage_finance(request):
 
 
 def load_books(type_name):
-    # All records of one type that count right now (in_books = 1).
-    # Each row is: id, description, amount, record date, attachment, added by
+
     with connection.cursor() as cursor:
         cursor.execute(
             """
@@ -58,17 +50,14 @@ def load_books(type_name):
 
 
 def sum_of(rows):
-    # Add up the amount of every record. The amount is the 3rd value, so index 2
     total = 0
     for row in rows:
         total = total + row[2]
     return total
 
 
-# ===============================================================
-# Finance / Admin staff: the dashboard and the Add request
-# ===============================================================
 
+#Add request
 def load_finance_page(request):
     # Everything the finance dashboard needs, packed in one dictionary
     staff_id = request.session["staff_id"]
@@ -258,9 +247,9 @@ def newrequest(request):
     return render(request, "financeadmindashboard.html", context)
 
 
-# ===============================================================
-# Finance / Admin staff: Edit and Delete requests
-# ===============================================================
+
+#Delete requests
+
 
 def check_my_record(cursor, fin_id, staff_id):
     # Returns a problem text, or None when this staff member may change the record
@@ -397,9 +386,7 @@ def deleterequest(request, fin_id):
     return redirect("financeadmindashboard")
 
 
-# ===============================================================
-# Authority: the Finance Requests page (approve or reject)
-# ===============================================================
+#approve or reject
 
 @never_cache
 def financerequests(request):
@@ -626,11 +613,7 @@ def decidefinancerequest(request, req_id):
         messages.success(request, "Request rejected.")
     return redirect("financerequests")
 
-
-# ===============================================================
-# Authority: the Finance Records page
-# ===============================================================
-
+#the Finance Records page
 @never_cache
 def financerecords(request):
     # only a logged-in authority can open this page
