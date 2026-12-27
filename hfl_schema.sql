@@ -9,9 +9,30 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
-SET @MYSQLDUMP_TEMP_LOG_BIN = @@SESSION.SQL_LOG_BIN;
-SET @@SESSION.SQL_LOG_BIN= 0;
-SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '34b92fd4-eda5-11f1-b671-faf0c71205e1:1-473';
+DROP TABLE IF EXISTS `attendance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `attendance` (
+  `att_id` int NOT NULL AUTO_INCREMENT,
+  `emp_id` int NOT NULL,
+  `marked_by` int DEFAULT NULL,
+  `att_date` date NOT NULL,
+  `in_time` time NOT NULL,
+  `out_time` time DEFAULT NULL,
+  `break_minutes` int DEFAULT NULL,
+  `night_shift` varchar(3) NOT NULL DEFAULT 'No',
+  `night_minutes` int DEFAULT NULL,
+  PRIMARY KEY (`att_id`),
+  UNIQUE KEY `emp_id` (`emp_id`,`att_date`),
+  KEY `marked_by` (`marked_by`),
+  CONSTRAINT `attendance_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE,
+  CONSTRAINT `attendance_ibfk_2` FOREIGN KEY (`marked_by`) REFERENCES `employee` (`emp_id`) ON DELETE SET NULL,
+  CONSTRAINT `attendance_chk_1` CHECK ((`night_shift` in (_utf8mb4'Yes',_utf8mb4'No'))),
+  CONSTRAINT `attendance_chk_2` CHECK (((`night_shift` = _utf8mb4'Yes') or (`out_time` is null) or (`out_time` > `in_time`))),
+  CONSTRAINT `attendance_chk_3` CHECK (((`break_minutes` is null) or (`break_minutes` >= 0))),
+  CONSTRAINT `attendance_chk_4` CHECK (((`night_minutes` is null) or (`night_minutes` >= 0)))
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `authority`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -48,38 +69,6 @@ CREATE TABLE `employee` (
   CONSTRAINT `chk_salary` CHECK ((`salary` >= 0)),
   CONSTRAINT `chk_status` CHECK ((`status` in (_utf8mb4'Active',_utf8mb4'Inactive')))
 ) ENGINE=InnoDB AUTO_INCREMENT=201000073 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `staff`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `staff` (
-  `emp_id` int NOT NULL,
-  PRIMARY KEY (`emp_id`),
-  CONSTRAINT `staff_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `staff_change`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `staff_change` (
-  `change_id` int NOT NULL AUTO_INCREMENT,
-  `emp_id` int DEFAULT NULL,
-  `changed_by` varchar(100) NOT NULL,
-  `operation` varchar(10) NOT NULL,
-  `changed_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `old_salary` decimal(10,2) DEFAULT NULL,
-  `new_salary` decimal(10,2) DEFAULT NULL,
-  `old_dept` varchar(50) DEFAULT NULL,
-  `new_dept` varchar(50) DEFAULT NULL,
-  `old_designation` varchar(50) DEFAULT NULL,
-  `new_designation` varchar(50) DEFAULT NULL,
-  PRIMARY KEY (`change_id`),
-  KEY `emp_id` (`emp_id`),
-  KEY `changed_by` (`changed_by`),
-  CONSTRAINT `staff_change_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `staff` (`emp_id`) ON DELETE SET NULL,
-  CONSTRAINT `staff_change_ibfk_2` FOREIGN KEY (`changed_by`) REFERENCES `authority` (`designation`),
-  CONSTRAINT `chk_operation` CHECK ((`operation` in (_utf8mb4'Add',_utf8mb4'Edit',_utf8mb4'Delete')))
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `finance`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -130,58 +119,22 @@ CREATE TABLE `finance_request` (
   CONSTRAINT `chk_req_type` CHECK (((`type` is null) or (`type` in (_utf8mb4'Income',_utf8mb4'Expense',_utf8mb4'Assets'))))
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `request_approval`;
+DROP TABLE IF EXISTS `production_entry`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `request_approval` (
-  `req_id` int NOT NULL,
-  `authority` varchar(100) NOT NULL,
-  `decision` varchar(10) NOT NULL DEFAULT 'Pending',
-  `decision_date` datetime DEFAULT NULL,
-  `decision_comment` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`req_id`,`authority`),
-  KEY `authority` (`authority`),
-  CONSTRAINT `request_approval_ibfk_1` FOREIGN KEY (`req_id`) REFERENCES `finance_request` (`req_id`) ON DELETE CASCADE,
-  CONSTRAINT `request_approval_ibfk_2` FOREIGN KEY (`authority`) REFERENCES `authority` (`designation`),
-  CONSTRAINT `chk_appr_decision` CHECK ((`decision` in (_utf8mb4'Pending',_utf8mb4'Approved',_utf8mb4'Rejected')))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `worker`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `worker` (
+CREATE TABLE `production_entry` (
+  `entry_id` int NOT NULL AUTO_INCREMENT,
+  `update_id` int NOT NULL,
   `emp_id` int NOT NULL,
-  `worker_type` varchar(30) NOT NULL,
-  `line_no` int DEFAULT NULL,
-  PRIMARY KEY (`emp_id`),
-  KEY `line_no` (`line_no`),
-  CONSTRAINT `worker_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE,
-  CONSTRAINT `worker_ibfk_2` FOREIGN KEY (`line_no`) REFERENCES `production_line` (`line_no`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `attendance`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `attendance` (
-  `att_id` int NOT NULL AUTO_INCREMENT,
-  `emp_id` int NOT NULL,
-  `marked_by` int DEFAULT NULL,
-  `att_date` date NOT NULL,
-  `in_time` time NOT NULL,
-  `out_time` time DEFAULT NULL,
-  `break_minutes` int DEFAULT NULL,
-  `night_shift` varchar(3) NOT NULL DEFAULT 'No',
-  `night_minutes` int DEFAULT NULL,
-  PRIMARY KEY (`att_id`),
-  UNIQUE KEY `emp_id` (`emp_id`,`att_date`),
-  KEY `marked_by` (`marked_by`),
-  CONSTRAINT `attendance_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE,
-  CONSTRAINT `attendance_ibfk_2` FOREIGN KEY (`marked_by`) REFERENCES `employee` (`emp_id`) ON DELETE SET NULL,
-  CONSTRAINT `attendance_chk_1` CHECK ((`night_shift` in (_utf8mb4'Yes',_utf8mb4'No'))),
-  CONSTRAINT `attendance_chk_2` CHECK (((`night_shift` = _utf8mb4'Yes') or (`out_time` is null) or (`out_time` > `in_time`))),
-  CONSTRAINT `attendance_chk_3` CHECK (((`break_minutes` is null) or (`break_minutes` >= 0))),
-  CONSTRAINT `attendance_chk_4` CHECK (((`night_minutes` is null) or (`night_minutes` >= 0)))
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+  `process` varchar(80) DEFAULT NULL,
+  `pieces` int DEFAULT NULL,
+  PRIMARY KEY (`entry_id`),
+  UNIQUE KEY `update_id` (`update_id`,`emp_id`),
+  KEY `emp_id` (`emp_id`),
+  CONSTRAINT `production_entry_ibfk_1` FOREIGN KEY (`update_id`) REFERENCES `production_update` (`update_id`) ON DELETE CASCADE,
+  CONSTRAINT `production_entry_ibfk_2` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE,
+  CONSTRAINT `production_entry_chk_1` CHECK (((`pieces` is null) or (`pieces` >= 0)))
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `production_line`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -213,24 +166,67 @@ CREATE TABLE `production_update` (
   CONSTRAINT `production_update_chk_4` CHECK ((`total_pieces` >= 0))
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `production_entry`;
+DROP TABLE IF EXISTS `request_approval`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `production_entry` (
-  `entry_id` int NOT NULL AUTO_INCREMENT,
-  `update_id` int NOT NULL,
-  `emp_id` int NOT NULL,
-  `process` varchar(80) DEFAULT NULL,
-  `pieces` int DEFAULT NULL,
-  PRIMARY KEY (`entry_id`),
-  UNIQUE KEY `update_id` (`update_id`,`emp_id`),
-  KEY `emp_id` (`emp_id`),
-  CONSTRAINT `production_entry_ibfk_1` FOREIGN KEY (`update_id`) REFERENCES `production_update` (`update_id`) ON DELETE CASCADE,
-  CONSTRAINT `production_entry_ibfk_2` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE,
-  CONSTRAINT `production_entry_chk_1` CHECK (((`pieces` is null) or (`pieces` >= 0)))
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE `request_approval` (
+  `req_id` int NOT NULL,
+  `authority` varchar(100) NOT NULL,
+  `decision` varchar(10) NOT NULL DEFAULT 'Pending',
+  `decision_date` datetime DEFAULT NULL,
+  `decision_comment` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`req_id`,`authority`),
+  KEY `authority` (`authority`),
+  CONSTRAINT `request_approval_ibfk_1` FOREIGN KEY (`req_id`) REFERENCES `finance_request` (`req_id`) ON DELETE CASCADE,
+  CONSTRAINT `request_approval_ibfk_2` FOREIGN KEY (`authority`) REFERENCES `authority` (`designation`),
+  CONSTRAINT `chk_appr_decision` CHECK ((`decision` in (_utf8mb4'Pending',_utf8mb4'Approved',_utf8mb4'Rejected')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-SET @@SESSION.SQL_LOG_BIN = @MYSQLDUMP_TEMP_LOG_BIN;
+DROP TABLE IF EXISTS `staff`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `staff` (
+  `emp_id` int NOT NULL,
+  PRIMARY KEY (`emp_id`),
+  CONSTRAINT `staff_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `staff_change`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `staff_change` (
+  `change_id` int NOT NULL AUTO_INCREMENT,
+  `emp_id` int DEFAULT NULL,
+  `changed_by` varchar(100) NOT NULL,
+  `operation` varchar(10) NOT NULL,
+  `changed_on` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `old_salary` decimal(10,2) DEFAULT NULL,
+  `new_salary` decimal(10,2) DEFAULT NULL,
+  `old_dept` varchar(50) DEFAULT NULL,
+  `new_dept` varchar(50) DEFAULT NULL,
+  `old_designation` varchar(50) DEFAULT NULL,
+  `new_designation` varchar(50) DEFAULT NULL,
+  PRIMARY KEY (`change_id`),
+  KEY `emp_id` (`emp_id`),
+  KEY `changed_by` (`changed_by`),
+  CONSTRAINT `staff_change_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `staff` (`emp_id`) ON DELETE SET NULL,
+  CONSTRAINT `staff_change_ibfk_2` FOREIGN KEY (`changed_by`) REFERENCES `authority` (`designation`),
+  CONSTRAINT `chk_operation` CHECK ((`operation` in (_utf8mb4'Add',_utf8mb4'Edit',_utf8mb4'Delete')))
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `worker`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `worker` (
+  `emp_id` int NOT NULL,
+  `worker_type` varchar(30) NOT NULL,
+  `line_no` int DEFAULT NULL,
+  PRIMARY KEY (`emp_id`),
+  KEY `line_no` (`line_no`),
+  CONSTRAINT `worker_ibfk_1` FOREIGN KEY (`emp_id`) REFERENCES `employee` (`emp_id`) ON DELETE CASCADE,
+  CONSTRAINT `worker_ibfk_2` FOREIGN KEY (`line_no`) REFERENCES `production_line` (`line_no`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
