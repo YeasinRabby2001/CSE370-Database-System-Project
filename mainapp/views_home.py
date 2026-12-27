@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
 
 from .views_attendance import is_timekeeper_designation, record_own_attendance
+from .views_production import is_supervisor_person
 
 
 @never_cache
@@ -10,12 +11,12 @@ def index(request):
     request.session.flush()
     context = {}
 
-    # failed login
+    # a failed login: reopen the login popup with an error
     if request.GET.get("login") == "failed":
         context["error"] = "Wrong mobile number or password."
         context["show_login"] = True
 
-    # result of signup
+    # the result of a signup: reopen the signup popup with a message
     signup_messages = {
         "ok": "Congratulation! From now on you are an user of HFL",
         "exists": "This user already has an account.",
@@ -36,6 +37,7 @@ def index(request):
 
 @never_cache
 def login_view(request):
+    # opening /login/ directly (GET): log out and go to the home page
     if request.method != "POST":
         request.session.flush()
         return redirect("home")
@@ -43,7 +45,7 @@ def login_view(request):
     mobile = request.POST.get("mobile", "").strip()
     password = request.POST.get("password", "")
 
-    #authority check
+    # first check: is this an authority?
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT designation, name, mobile, password FROM authority WHERE mobile = %s",
@@ -57,7 +59,7 @@ def login_view(request):
         request.session["designation"] = row[0]
         return redirect("authoritydashboard")
 
-    # staff check
+    # second check: is this a staff member who has signed up?
     with connection.cursor() as cursor:
         cursor.execute(
             "SELECT emp_id, name, department, designation, status FROM employee "
@@ -72,18 +74,22 @@ def login_view(request):
         request.session["department"] = emp[2]
         request.session["designation"] = emp[3]
 
-        # Timekeeper
+        # a Timekeeper: his own in time is saved by itself, then his own dashboard
         if is_timekeeper_designation(emp[3]):
             record_own_attendance(emp[0])
             return redirect("timekeeperdashboard")
 
-        # Finance and Admin staff
+        # a Production Supervisor: his own production dashboard
+        if is_supervisor_person(emp[2], emp[3]):
+            return redirect("productiondashboard")
+
+        # Finance and Admin staff share one dashboard
         department = emp[2].strip().title()
         if department == "Finance" or department == "Admin":
             return redirect("financeadmindashboard")
         return redirect("staffdashboard")
 
-    # wrong login
+    # wrong login: go back to the home page, which reopens the popup with the error
     return redirect("/?login=failed")
 
 

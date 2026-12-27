@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production dashboard | GarmentOS · Heaven Fashion Limited</title>
+<style>
+ :root { --navy:#0d2236; --navy-2:#163652; --gold:#f2b632; --cream:#fbf6ea; --ink:#1b2430; --muted:#5e6a78; --line:#e3dccb; --red:#d9473f; }
+ * { box-sizing:border-box; margin:0; padding:0; }
+ body { font-family:"Helvetica Neue","Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); background:var(--cream); line-height:1.5; font-size:15px; }
+ .top { background:var(--navy); color:#fff; padding:16px 30px; display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:3px dashed var(--gold); flex-wrap:wrap; }
+ .top h1 { font-size:20px; }
+ .top small { color:#b4c4d6; }
+ .top .right { display:flex; gap:10px; align-items:center; }
+ .btn { display:inline-block; padding:8px 18px; border-radius:6px; font-weight:700; border:2px solid var(--gold); background:var(--gold); color:#231a00; text-decoration:none; font-size:14px; cursor:pointer; font-family:inherit; }
+ .btn.plain { background:#fff; border-color:#cdd5df; color:var(--muted); }
+ .btn.sm { padding:3px 10px; font-size:12px; }
+ .btn.del { background:#fff; border-color:var(--red); color:var(--red); }
+ .btn[disabled] { opacity:.55; cursor:not-allowed; }
+ .wrap { max-width:1200px; margin:28px auto; padding:0 24px; }
+ .sec { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:24px; overflow:hidden; }
+ .sec > header { padding:14px 20px; border-bottom:1px solid var(--line); }
+ .sec h2 { font-size:18px; color:var(--navy); }
+ .tw { overflow-x:auto; }
+ table { width:100%; border-collapse:collapse; font-size:14px; }
+ th { text-align:left; font-size:12.5px; color:var(--muted); background:#f7f9fa; padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+ td { padding:10px 14px; border-bottom:1px solid #edf1f3; vertical-align:top; }
+ tr:last-child td { border-bottom:0; }
+ td.n, th.n { text-align:right; white-space:nowrap; }
+ .empty { padding:22px; text-align:center; color:var(--muted); }
+ .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+ .s-Pending { background:#fff1bf; color:#7a5a00; }
+ .s-Accepted { background:#d7f1df; color:#14622c; }
+ .s-Rejected { background:#fddcd9; color:#9c2420; }
+ .s-Deleted { background:#e8eef1; color:#5e6a78; }
+ .tag { font-size:12px; font-weight:700; padding:2px 8px; border-radius:5px; background:#e8eef1; }
+ .wait { color:#7a5a00; font-weight:600; font-size:13px; }
+ .rej { color:#9c2420; font-weight:600; font-size:13px; }
+ .flash { background:#e6f5ec; border:2px solid #3b8f72; color:#1d5b44; padding:12px 16px; border-radius:6px; margin-bottom:18px; font-weight:600; }
+ .flash.error { background:#fdeceb; border-color:var(--red); color:#8c2520; }
+ .grid3 { display:grid; grid-template-columns:1fr; gap:0; }
+ dialog { border:0; border-radius:10px; padding:0; width:min(820px,95vw); margin:auto; box-shadow:0 30px 70px rgba(0,0,0,.45); }
+ dialog::backdrop { background:rgba(8,21,31,.72); }
+ .dlg-head { background:var(--navy); color:#fff; padding:18px 24px; border-bottom:3px dashed var(--gold); }
+ .dlg-head p { color:#b4c4d6; font-size:13px; }
+ .dlg-body { padding:22px 24px 24px; }
+ label { display:block; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+ input, select { width:100%; padding:10px 12px; border:1.5px solid #cdd5df; border-radius:6px; font:inherit; margin-bottom:14px; }
+ .error { color:#b3261e; font-weight:600; margin-bottom:14px; }
+ .actions { display:flex; gap:10px; margin-top:4px; }
+ .actions .btn { flex:1; text-align:center; }
+ .cnt { background:#d7f1df; color:#14622c; }
+ .datebar { display:flex; align-items:center; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+ .datebar label { margin:0; }
+ .datebar input { width:auto; margin:0; }
+ .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+ .note { background:#fff6d6; border:1px solid #ecd27a; color:#6b5200; border-radius:6px; padding:8px 12px; font-size:13px; margin-bottom:14px; min-height:20px; }
+ dialog { max-height:92vh; overflow:auto; }
+ input[readonly] { background:#f0f2f4; color:#5e6a78; }
+ select[disabled] { background:#f0f2f4; color:#5e6a78; }
+ [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+ <div><h1>GarmentOS · Production</h1><small>{{ request.session.name }} · {{ request.session.department }} · {{ request.session.designation }}</small></div>
+ <div class="right">
+ <button class="btn" type="button" id="openAdd">+ Add Production</button>
+ <a class="btn plain" href="{% url 'logout' %}">Logout</a>
+ </div>
+</header>
+
+<div class="wrap">
+ {% if messages %}
+ {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
+ {% endif %}
+
+ <form class="datebar" method="get">
+ <label for="d">Date</label>
+ <input type="date" id="d" name="date" value="{{ att_date }}" max="{{ today }}" onchange="this.form.submit()">
+ <noscript><button class="btn" type="submit">Show</button></noscript>
+ </form>
+
+ {% include "production_lines.html" %}
+</div>
+
+<!-- the list of processes, copied into every worker row by the script below -->
+<select id="processTemplate" hidden>
+ <option value="">Choose process</option>
+ {% for group, steps in process_groups %}
+ <optgroup label="{{ group }}">
+ {% for step in steps %}<option value="{{ step }}">{{ step }}</option>{% endfor %}
+ </optgroup>
+ {% endfor %}
+</select>
+
+<!-- Add Production popup -->
+<dialog id="addDialog">
+ <div class="dlg-head">
+ <h3>Add Production</h3>
+ <p>Choose the hour and the line, enter the total, then the process and pieces of each worker.</p>
+ </div>
+ <form class="dlg-body" id="addForm" method="post" action="{% url 'addproduction' %}" novalidate>
+ {% csrf_token %}
+
+ {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+ <div class="two">
+ <div>
+ <label for="p-date">Date</label>
+ <input type="text" id="p-date" name="prod_date" value="{{ today }}" readonly>
+ </div>
+ <div>
+ <label for="p-line">Line no</label>
+ <select id="p-line" name="line_no">
+ <option value="">Choose line</option>
+ {% for n in line_numbers %}<option value="{{ n }}">Line {{ n }}</option>{% endfor %}
+ </select>
+ </div>
+ </div>
+
+ <div class="two">
+ <div>
+ <label for="p-start">Start time</label>
+ <div class="two">
+ <select id="p-start" name="start_hour">
+ <option value="">Hour</option>
+ {% for h in hour_options %}<option value="{{ h }}">{{ h }}</option>{% endfor %}
+ </select>
+ <select id="p-startampm" name="start_ampm">
+ <option value="AM">AM</option>
+ <option value="PM">PM</option>
+ </select>
+ </div>
+ </div>
+ <div>
+ <label for="p-end">End time (one hour later)</label>
+ <input type="text" id="p-end" readonly>
+ </div>
+ </div>
+
+ <label for="p-total">Total production (pieces)</label>
+ <input type="number" id="p-total" name="total_pieces" min="0" step="1">
+
+ <p class="note" id="p-msg" hidden></p>
+
+ <div class="tw">
+ <table>
+ <thead><tr><th>ID</th><th>Name</th><th>Designation</th><th>Type</th><th>Process</th><th>Number of pieces</th></tr></thead>
+ <tbody id="p-rows"><tr><td colspan="6" class="empty">Choose a line to see its workers.</td></tr></tbody>
+ </table>
+ </div>
+
+ <div class="actions" style="margin-top:16px">
+ <button class="btn plain" type="button" id="p-cancel">Cancel</button>
+ <button class="btn" type="submit">Submit</button>
+ </div>
+ </form>
+</dialog>
+
+{{ workers_by_line|json_script:"workersData" }}
+{{ saved_today|json_script:"savedData" }}
+{% if reopen %}{{ reopen|json_script:"reopenData" }}{% endif %}
+
+<script>
+var dialog = document.getElementById("addDialog");
+var lineBox = document.getElementById("p-line");
+var startBox = document.getElementById("p-start");
+var ampmBox = document.getElementById("p-startampm");
+var endBox = document.getElementById("p-end");
+var totalBox = document.getElementById("p-total");
+var rowsBox = document.getElementById("p-rows");
+var msgBox = document.getElementById("p-msg");
+var processList = document.getElementById("processTemplate").innerHTML;
+
+var workersData = JSON.parse(document.getElementById("workersData").textContent);
+var savedData = JSON.parse(document.getElementById("savedData").textContent);
+
+function hourText(h24) {
+    if (h24 === 24) { h24 = 0; }
+    if (h24 === 0) { return "12 AM"; }
+    if (h24 < 12) { return h24 + " AM"; }
+    if (h24 === 12) { return "12 PM"; }
+    return (h24 - 12) + " PM";
+}
+
+// the start time as 0..23, or null when no hour is chosen
+function startHour24() {
+    if (startBox.value === "") { return null; }
+    var h = parseInt(startBox.value, 10) % 12;
+    if (ampmBox.value === "PM") { h = h + 12; }
+    return h;
+}
+
+// the end time is always the start time + 1 hour
+function showEnd() {
+    var start = startHour24();
+    if (start === null) { endBox.value = ""; } else { endBox.value = hourText(start + 1); }
+}
+
+// one row for each worker of the chosen line
+function buildRows() {
+    rowsBox.innerHTML = "";
+    var workers = workersData[lineBox.value] || [];
+    if (lineBox.value === "") {
+        rowsBox.innerHTML = '<tr><td colspan="6" class="empty">Choose a line to see its workers.</td></tr>';
+        return;
+    }
+    if (workers.length === 0) {
+        rowsBox.innerHTML = '<tr><td colspan="6" class="empty">This line has no workers.</td></tr>';
+        return;
+    }
+    for (var i = 0; i < workers.length; i++) {
+        var w = workers[i];
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+            "<td>" + w.id + "</td>" +
+            "<td></td>" +
+            "<td></td>" +
+            "<td></td>" +
+            '<td><select name="process_' + w.id + '" style="margin:0">' + processList + "</select></td>" +
+            '<td><input type="number" name="pieces_' + w.id + '" min="0" step="1" style="margin:0;width:110px"></td>';
+        // names go in as text (not as html)
+        tr.children[1].textContent = w.name;
+        tr.children[2].textContent = w.designation;
+        tr.children[3].textContent = w.worker_type;
+        rowsBox.appendChild(tr);
+    }
+}
+
+function setRowValues(processValues, piecesValues) {
+    var selects = rowsBox.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+        var id = selects[i].name.replace("process_", "");
+        if (processValues[id] !== undefined) { selects[i].value = processValues[id]; }
+    }
+    var inputs = rowsBox.querySelectorAll("input");
+    for (var j = 0; j < inputs.length; j++) {
+        var id2 = inputs[j].name.replace("pieces_", "");
+        if (piecesValues[id2] !== undefined) { inputs[j].value = piecesValues[id2]; }
+    }
+}
+
+// the line or the start time changed: new rows, and the saved numbers if this hour already has an entry
+function refresh() {
+    showEnd();
+    buildRows();
+    totalBox.value = "";
+    msgBox.hidden = true;
+
+    var start = startHour24();
+    if (lineBox.value === "" || start === null) { return; }
+
+    var forLine = savedData[lineBox.value];
+    if (forLine && forLine[start]) {
+        var saved = forLine[start];
+        totalBox.value = saved.total;
+        setRowValues(saved.process, saved.pieces);
+        msgBox.textContent = "This hour already has an entry. Change anything and press Submit to replace it.";
+        msgBox.hidden = false;
+    }
+}
+
+lineBox.addEventListener("change", refresh);
+startBox.addEventListener("change", refresh);
+ampmBox.addEventListener("change", refresh);
+
+document.getElementById("openAdd").addEventListener("click", function () { dialog.showModal(); });
+document.getElementById("p-cancel").addEventListener("click", function () { dialog.close(); });
+
+// after a mistake the popup opens again with everything that was typed
+var reopenTag = document.getElementById("reopenData");
+if (reopenTag) {
+    var reopen = JSON.parse(reopenTag.textContent);
+    lineBox.value = reopen.line_no;
+    startBox.value = reopen.start_hour;
+    if (reopen.start_ampm) { ampmBox.value = reopen.start_ampm; }
+    showEnd();
+    buildRows();
+    totalBox.value = reopen.total;
+    setRowValues(reopen.process, reopen.pieces);
+    dialog.showModal();
+}
+
+window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { window.location.reload(); }
+});
+</script>
+</body>
+</html>

@@ -1,11 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff dashboard | GarmentOS · Heaven Fashion Limited</title>
+<style>
+ :root { --navy:#0d2236; --navy-2:#163652; --gold:#f2b632; --cream:#fbf6ea; --ink:#1b2430; --muted:#5e6a78; --line:#e3dccb; --red:#d9473f; }
+ * { box-sizing:border-box; margin:0; padding:0; }
+ body { font-family:"Helvetica Neue","Segoe UI",system-ui,Arial,sans-serif; color:var(--ink); background:var(--cream); line-height:1.5; font-size:15px; }
+ .top { background:var(--navy); color:#fff; padding:16px 30px; display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:3px dashed var(--gold); flex-wrap:wrap; }
+ .top h1 { font-size:20px; }
+ .top small { color:#b4c4d6; }
+ .top .right { display:flex; gap:10px; align-items:center; }
+ .btn { display:inline-block; padding:8px 18px; border-radius:6px; font-weight:700; border:2px solid var(--gold); background:var(--gold); color:#231a00; text-decoration:none; font-size:14px; cursor:pointer; font-family:inherit; }
+ .btn.plain { background:#fff; border-color:#cdd5df; color:var(--muted); }
+ .btn.sm { padding:3px 10px; font-size:12px; }
+ .btn.del { background:#fff; border-color:var(--red); color:var(--red); }
+ .btn[disabled] { opacity:.55; cursor:not-allowed; }
+ .wrap { max-width:1200px; margin:28px auto; padding:0 24px; }
+ .sec { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:24px; overflow:hidden; }
+ .sec > header { padding:14px 20px; border-bottom:1px solid var(--line); }
+ .sec h2 { font-size:18px; color:var(--navy); }
+ .tw { overflow-x:auto; }
+ table { width:100%; border-collapse:collapse; font-size:14px; }
+ th { text-align:left; font-size:12.5px; color:var(--muted); background:#f7f9fa; padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+ td { padding:10px 14px; border-bottom:1px solid #edf1f3; vertical-align:top; }
+ tr:last-child td { border-bottom:0; }
+ td.n, th.n { text-align:right; white-space:nowrap; }
+ .empty { padding:22px; text-align:center; color:var(--muted); }
+ .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+ .s-Pending { background:#fff1bf; color:#7a5a00; }
+ .s-Accepted { background:#d7f1df; color:#14622c; }
+ .s-Rejected { background:#fddcd9; color:#9c2420; }
+ .s-Deleted { background:#e8eef1; color:#5e6a78; }
+ .tag { font-size:12px; font-weight:700; padding:2px 8px; border-radius:5px; background:#e8eef1; }
+ .wait { color:#7a5a00; font-weight:600; font-size:13px; }
+ .rej { color:#9c2420; font-weight:600; font-size:13px; }
+ .flash { background:#e6f5ec; border:2px solid #3b8f72; color:#1d5b44; padding:12px 16px; border-radius:6px; margin-bottom:18px; font-weight:600; }
+ .flash.error { background:#fdeceb; border-color:var(--red); color:#8c2520; }
+ .grid3 { display:grid; grid-template-columns:1fr; gap:0; }
+ dialog { border:0; border-radius:10px; padding:0; width:min(460px,92vw); margin:auto; box-shadow:0 30px 70px rgba(0,0,0,.45); }
+ dialog::backdrop { background:rgba(8,21,31,.72); }
+ .dlg-head { background:var(--navy); color:#fff; padding:18px 24px; border-bottom:3px dashed var(--gold); }
+ .dlg-head p { color:#b4c4d6; font-size:13px; }
+ .dlg-body { padding:22px 24px 24px; }
+ label { display:block; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+ input, select { width:100%; padding:10px 12px; border:1.5px solid #cdd5df; border-radius:6px; font:inherit; margin-bottom:14px; }
+ .error { color:#b3261e; font-weight:600; margin-bottom:14px; }
+ .actions { display:flex; gap:10px; margin-top:4px; }
+ .actions .btn { flex:1; text-align:center; }
+ .cnt { background:#d7f1df; color:#14622c; }
+ .datebar { display:flex; align-items:center; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+ .datebar label { margin:0; }
+ .datebar input { width:auto; margin:0; }
+ .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+ .note { background:#fff6d6; border:1px solid #ecd27a; color:#6b5200; border-radius:6px; padding:8px 12px; font-size:13px; margin-bottom:14px; min-height:20px; }
+ dialog { max-height:92vh; overflow:auto; }
+ input[readonly] { background:#f0f2f4; color:#5e6a78; }
+ select[disabled] { background:#f0f2f4; color:#5e6a78; }
+ [hidden] { display:none !important; }
+</style>
 </head>
 <body>
-    <H1>No Dashboard for those Staffs other than Finance, Admin, TimeKeeper </H1>
+<header class="top">
+ <div><h1>GarmentOS · Staff</h1><small>{{ request.session.name }} · {{ request.session.department }} · {{ request.session.designation }}</small></div>
+ <div class="right">
+ <a class="btn plain" href="{% url 'logout' %}">Logout</a>
+ </div>
+</header>
+
+<div class="wrap">
+ <section class="sec">
+ <header><h2>Welcome, {{ request.session.name }}</h2></header>
+ <div class="empty">
+ <p>Department: <b>{{ request.session.department }}</b> · Designation: <b>{{ request.session.designation }}</b></p>
+ <p style="margin-top:8px">There are no tools for your department yet.</p>
+ </div>
+ </section>
+</div>
+
+<script>
+window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { window.location.reload(); }
+});
+</script>
 </body>
 </html>

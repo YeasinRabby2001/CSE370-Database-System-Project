@@ -1,0 +1,41 @@
+<style>
+ .slot { border-bottom:1px solid #edf1f3; }
+ .slot:last-child { border-bottom:0; }
+ .slot summary { display:flex; justify-content:space-between; gap:12px; padding:12px 20px; cursor:pointer; font-weight:600; }
+ .slot summary { list-style:none; align-items:center; }
+ .slot summary::-webkit-details-marker { display:none; }
+ .slot summary::before { content:"\25B6"; font-size:11px; color:#5e6a78; margin-right:12px; transition:transform .15s; }
+ .slot[open] summary::before { transform:rotate(90deg); }
+ .slot summary .lbl { flex:1; }
+ .slot summary:hover { background:#f7f9fa; }
+ .slot .inner { padding:0 20px 14px; }
+ .slot .inner table { border:1px solid #edf1f3; }
+ .sec > header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+ .daytotal { font-size:15px; font-weight:700; }
+</style>
+{% for line in lines %}
+<section class="sec">
+ <header><h2>Line {{ line.line_no }}</h2><span class="daytotal">{{ line.day_total }} piece</span></header>
+ {% for s in line.slots %}
+ <details class="slot">
+ <summary><span class="lbl">Time: {{ s.label }}</span><span>{{ s.total }} piece</span></summary>
+ <div class="inner">
+ {% if s.workers %}
+ <div class="tw"><table>
+ <thead><tr><th>ID</th><th>Name</th><th>Process</th><th class="n">Pieces</th></tr></thead>
+ <tbody>
+ {% for w in s.workers %}
+ <tr><td>{{ w.id }}</td><td>{{ w.name }}</td><td>{{ w.process }}</td><td class="n">{{ w.pieces }}</td></tr>
+ {% endfor %}
+ </tbody>
+ </table></div>
+ {% else %}<div class="empty">No workers on this line.</div>{% endif %}
+ </div>
+ </details>
+ {% empty %}
+ <div class="empty">No production recorded on this date.</div>
+ {% endfor %}
+</section>
+{% empty %}
+<div class="empty">No production lines found.</div>
+{% endfor %}

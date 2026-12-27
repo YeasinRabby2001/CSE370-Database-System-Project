@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views_home, views_authority, views_employee, views_staff, views_finance, views_attendance
+from . import views_home, views_authority, views_employee, views_staff, views_finance, views_attendance, views_production
 
 urlpatterns = [
     # home page, login, signup, logout
@@ -32,6 +32,13 @@ urlpatterns = [
 
     # attendance (authority, view only)
     path('attendance/', views_attendance.attendance, name='attendance'),
+
+    # production supervisor
+    path('productiondashboard/', views_production.productiondashboard, name='productiondashboard'),
+    path('addproduction/', views_production.addproduction, name='addproduction'),
+
+    # production (authority, view only)
+    path('production/', views_production.production, name='production'),
 
     # finance and admin staff
     path('financeadmindashboard/', views_finance.financeadmindashboard, name='financeadmindashboard'),
