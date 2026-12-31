@@ -8,11 +8,7 @@ from django.views.decorators.cache import never_cache
 
 from .views_attendance import pick_date
 
-
-# ===============================================================
-# The processes the supervisor can choose from (group name, steps)
-# ===============================================================
-
+# The processes
 PROCESS_GROUPS = [
     ("Collar", [
         "Collar run stitch",
@@ -70,19 +66,15 @@ PROCESS_GROUPS = [
     ]),
 ]
 
-# the same steps as one plain list, used to check what the supervisor chose
+#what the supervisor chose
 PROCESSES = []
 for group_name, steps in PROCESS_GROUPS:
     for step in steps:
         PROCESSES.append(step)
 
 
-# ===============================================================
-# Small helpers
-# ===============================================================
-
 def is_supervisor_person(department, designation):
-    # Production department + Supervisor designation (spaces and capital letters do not matter)
+    
     if department is None or designation is None:
         return False
     dept_ok = department.strip().lower() == "production"
@@ -146,9 +138,8 @@ def is_whole_number(text):
     return text.isascii() and text.isdigit()
 
 
-# ===============================================================
+
 # Loading data
-# ===============================================================
 
 def load_line_numbers():
     # [1, 2, 3, 4]
@@ -317,10 +308,8 @@ def supervisor_context(att_date):
     return context
 
 
-# ===============================================================
-# Supervisor: the dashboard
-# ===============================================================
 
+# Supervisor dashboard
 @never_cache
 def productiondashboard(request):
     if not is_supervisor(request):
@@ -330,10 +319,7 @@ def productiondashboard(request):
     return render(request, "productiondashboard.html", supervisor_context(att_date))
 
 
-# ===============================================================
-# Supervisor: the Add Production popup is saved here
-# ===============================================================
-
+# Supervisor
 def read_production_form(request, workers_by_line, line_numbers):
     # Reads and checks the popup. Returns (data, raw, error).
     # raw = what was typed (to fill the popup again if something is wrong)
@@ -467,11 +453,7 @@ def addproduction(request):
     context["reopen"] = raw
     return render(request, "productiondashboard.html", context)
 
-
-# ===============================================================
-# Authority: view only
-# ===============================================================
-
+# Authority
 @never_cache
 def production(request):
     if "authority_mobile" not in request.session:

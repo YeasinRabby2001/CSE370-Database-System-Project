@@ -69,7 +69,7 @@ def addemployee(request):
     if form["emp_type"] == "":
         form["emp_type"] = "Staff"
 
-    # a worker never logs in, so a worker can never sign up
+    # a worker never logs in
     if form["emp_type"] == "Worker":
         form["can_signup"] = "No"
 
